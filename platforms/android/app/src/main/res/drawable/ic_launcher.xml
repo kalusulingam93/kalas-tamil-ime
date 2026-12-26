@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: replace with the KALAS icon (Image Asset Studio). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#7A1F2B" android:pathData="M8,2h32a6,6 0,0 1,6 6v32a6,6 0,0 1,-6 6h-32a6,6 0,0 1,-6 -6v-32a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M10,14h6v6h-6zM21,14h6v6h-6zM32,14h6v6h-6zM10,24h6v6h-6zM21,24h6v6h-6zM32,24h6v6h-6zM15,34h18v5h-18z" />
+</vector>

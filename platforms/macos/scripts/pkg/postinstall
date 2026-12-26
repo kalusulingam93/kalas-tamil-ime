@@ -1,0 +1,8 @@
+#!/bin/bash
+# Input sources belong to a user session, but installers run as root.
+user=$(stat -f %Su /dev/console)
+[ "$user" = root ] && exit 0
+killall KalasTamilTypewriter 2>/dev/null
+launchctl asuser "$(id -u "$user")" sudo -u "$user" \
+    "/Library/Input Methods/Kalas_Tamil (OT).app/Contents/MacOS/KalasTamilTypewriter" --register
+exit 0

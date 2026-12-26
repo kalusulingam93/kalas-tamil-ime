@@ -1,0 +1,12 @@
+/target
+/node_modules
+platforms/windows/build
+platforms/*/dist
+platforms/macos/build
+platforms/android/.gradle
+platforms/android/local.properties
+platforms/android/**/build
+*.jks
+*.p12
+*.pfx
+.DS_Store
