@@ -11,6 +11,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     /// Composing text currently shown in the app, and the text before it.
     private var shown = ""
     private var contextAtStart = ""
+    private var lastChange = Date.distantPast
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -113,9 +114,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     /// field, while a syllable was open. Nothing tells the keyboard reliably,
     /// so look before each key. The open syllable was already kept by the app.
     private func resynchronize() {
-        guard !shown.isEmpty else { return }
+        // Right after our own change the app's answer may still be the old one.
+        guard !shown.isEmpty, Date().timeIntervalSince(lastChange) > 0.6 else { return }
         let now = before
-        if !now.hasSuffix(shown) && now != contextAtStart { forget() }
+        // Apps differ in whether they count marked text as text before the cursor.
+        if !agrees(now, contextAtStart + shown) && !agrees(now, contextAtStart) { forget() }
+    }
+
+    /// Compares only the ends: apps cut the context at sentences and lines.
+    private func agrees(_ now: String, _ expected: String) -> Bool {
+        if now.isEmpty { return expected.isEmpty || textDocumentProxy.hasText }
+        let (n, e) = (String(now.suffix(8)), String(expected.suffix(8)))
+        return n.hasSuffix(e) || e.hasSuffix(n)
     }
 
     private func finish() {
@@ -134,15 +144,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             // Replaces the marked text in one step. Marking the final text and
             // then unmarking it loses letters: the app gets both calls late.
             proxy.insertText(output.commit)
+            contextAtStart += output.commit
         }
         if !output.preedit.isEmpty {
-            if !output.commit.isEmpty { contextAtStart += output.commit }
             mark(output.preedit)
         } else if output.commit.isEmpty && !shown.isEmpty {
             mark("")
             proxy.unmarkText()
         }
         shown = output.preedit
+        lastChange = Date()
     }
 
     private func mark(_ text: String) {

@@ -101,6 +101,17 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(text, "தமிழ் ₹500 ஹோட்டல் ")
     }
 
+    /// A syllable left open must stay where it was typed.
+    func testTappingElsewhereWhileComposing() {
+        type("mfkf")
+        let field = app.textViews["field"]
+        Thread.sleep(forTimeInterval: 1)
+        field.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 6, dy: 24)).tap()
+        Thread.sleep(forTimeInterval: 1)
+        type("c ")
+        XCTAssertEqual(text, "உ அகமக")
+    }
+
     func testBackspaceAndReturn() {
         type("f;\u{8}f")
         XCTAssertEqual(text, "கக")
