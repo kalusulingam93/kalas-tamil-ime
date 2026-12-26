@@ -39,7 +39,14 @@ public:
     STDMETHODIMP OnCompositionTerminated(TfEditCookie cookie, ITfComposition* composition) override;
 
 private:
-    enum class Action { Pass, PassAndFlush, Type, Backspace };
+    enum class Action {
+        Pass,
+        PassAndFlush,
+        Type,
+        Backspace,
+        /// Emulated contexts only: finish composing, then replay the key.
+        FlushAndResend,
+    };
     struct Key {
         Action action = Action::Pass;
         uint32_t ch = 0;
@@ -51,6 +58,9 @@ private:
     void LoadEngine();
     Key Classify(ITfContext* context, WPARAM vk, LPARAM info) const;
     bool IsKeyboardDisabled(ITfContext* context) const;
+    /// A classic control (EDIT and the like) that Windows adapts to TSF.
+    static bool IsEmulated(ITfContext* context);
+    static bool IsEaten(Action action);
 
     /// Finish composing in the context that owns the composition.
     void Flush();

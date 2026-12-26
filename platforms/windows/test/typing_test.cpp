@@ -21,6 +21,7 @@ const Case kCases[] = {
     {"bfh\b\b\bm ", L"\u0B85 "},                                                // composition undone
     {"mf\b\b ", L" "},                                                          // into finished text
     {"f; ", L"\u0B95 "},                                                        // pulli dropped
+    {"f\rm ", L"\u0B95\r\n\u0B85 "},                                            // Enter while composing
     {":L 10:30 ", L"\u0B9F\u0BC2 10:30 "},                                     // டூ
 };
 

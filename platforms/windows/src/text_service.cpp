@@ -214,13 +214,27 @@ bool TextService::IsKeyboardDisabled(ITfContext* context) const {
     return false;
 }
 
+bool TextService::IsEmulated(ITfContext* context) {
+    TF_STATUS status = {};
+    return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
+}
+
+bool TextService::IsEaten(Action action) {
+    return action == Action::Type || action == Action::Backspace || action == Action::FlushAndResend;
+}
+
 TextService::Key TextService::Classify(ITfContext* context, WPARAM vk, LPARAM info) const {
     if (!engine_ || !context || IsModifier(vk) || IsKeyboardDisabled(context)) return {};
 
     const bool composing = kte_is_composing(engine_) != 0;
-    const Key pass{composing ? Action::PassAndFlush : Action::Pass, 0};
+    // Emulated contexts receive finished text as messages, after the key that
+    // finished it: letting the key through would put a space before the word.
+    const bool emulated = composing && IsEmulated(context);
+    const Key pass{!composing ? Action::Pass : emulated ? Action::FlushAndResend : Action::PassAndFlush, 0};
     if (IsDown(VK_CONTROL) || IsDown(VK_MENU) || IsDown(VK_LWIN) || IsDown(VK_RWIN)) return pass;
     if (vk == VK_BACK) return composing ? Key{Action::Backspace, 0} : pass;
+
+    if (vk == VK_SPACE) return emulated ? Key{Action::Type, ' '} : pass;
 
     // Physical position, not the character: the Latin layout in use is irrelevant.
     UINT scan = (info >> 16) & 0xFF;
@@ -228,14 +242,14 @@ TextService::Key TextService::Classify(ITfContext* context, WPARAM vk, LPARAM in
     if (scan == 0 && vk != VK_PACKET) scan = MapVirtualKeyW(static_cast<UINT>(vk), MAPVK_VK_TO_VSC);
     if (scan == 0 || extended) return pass;
     const uint32_t ch = kte_physical_char(engine_, scan, IsDown(VK_SHIFT), GetKeyState(VK_CAPITAL) & 1);
-    if (ch == 0 || !kte_would_consume(engine_, ch)) return pass;
+    if (ch == 0 || (!emulated && !kte_would_consume(engine_, ch))) return pass;
     return {Action::Type, ch};
 }
 
 STDMETHODIMP TextService::OnTestKeyDown(ITfContext* context, WPARAM vk, LPARAM info, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     const Key key = Classify(context, vk, info);
-    *eaten = key.action == Action::Type || key.action == Action::Backspace;
+    *eaten = IsEaten(key.action);
     // The application acts on the key itself, so finish our text before it does
     // (Enter in Excel, Tab in a dialog, Ctrl+S in Word).
     if (key.action == Action::PassAndFlush) Flush();
@@ -247,7 +261,18 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM vk, LPARAM info,
     const Key key = Classify(context, vk, info);
     *eaten = FALSE;
     if (key.action == Action::PassAndFlush) Flush();
-    if (key.action != Action::Type && key.action != Action::Backspace) return S_OK;
+    if (key.action == Action::FlushAndResend) {
+        // Nothing is being composed when it comes back, so it passes through.
+        Flush();
+        INPUT input = {};
+        input.type = INPUT_KEYBOARD;
+        input.ki.wVk = static_cast<WORD>(vk);
+        input.ki.wScan = static_cast<WORD>((info >> 16) & 0xFF);
+        input.ki.dwFlags = (info & (1 << 24)) ? KEYEVENTF_EXTENDEDKEY : 0;
+        *eaten = SendInput(1, &input, sizeof input) == 1;
+        return S_OK;
+    }
+    if (!IsEaten(key.action)) return S_OK;
 
     ComPtr<TextService> self(this);
     ComPtr<ITfContext> target(context);
@@ -259,6 +284,8 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM vk, LPARAM info,
             if (!kte_is_composing(self->engine_))
                 kte_set_context(self->engine_, self->CharacterBeforeCursor(cookie, target.Get()));
             kte_process(self->engine_, key.ch, &out);
+            // Reached only in emulated contexts: type the character ourselves.
+            if (!out.consumed && out.commit_len < KTE_COMMIT_CAP) out.commit[out.commit_len++] = static_cast<uint16_t>(key.ch);
         }
         self->Apply(cookie, target.Get(), out);
     });
@@ -339,10 +366,7 @@ int32_t TextService::CharacterBeforeCursor(TfEditCookie cookie, ITfContext* cont
 
     // Nothing there: the start of the text, unless this is one of the emulated
     // contexts that never expose their document.
-    TF_STATUS status = {};
-    if (SUCCEEDED(context->GetStatus(&status)) && !(status.dwStaticFlags & TF_SS_TRANSITORY))
-        return KTE_CONTEXT_START;
-    return KTE_CONTEXT_UNKNOWN;
+    return IsEmulated(context) ? KTE_CONTEXT_UNKNOWN : KTE_CONTEXT_START;
 }
 
 bool TextService::StartComposition(TfEditCookie cookie, ITfContext* context) {
