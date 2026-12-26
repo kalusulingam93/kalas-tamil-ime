@@ -15,9 +15,11 @@ class SetupActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val pad = (20 * resources.displayMetrics.density).toInt()
-        setContentView(LinearLayout(this).apply {
+        // fitsSystemWindows replaces a view's own padding, hence two layouts.
+        val outer = LinearLayout(this).apply { fitsSystemWindows = true }
+        setContentView(outer)
+        outer.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            fitsSystemWindows = true
             setPadding(pad, pad, pad, pad)
             addView(Button(context).apply {
                 setText(R.string.setup_enable)
@@ -29,6 +31,6 @@ class SetupActivity : Activity() {
             })
             addView(EditText(context).apply { setHint(R.string.setup_try) })
             addView(TextView(context).apply { setText(R.string.setup_note) })
-        })
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     }
 }

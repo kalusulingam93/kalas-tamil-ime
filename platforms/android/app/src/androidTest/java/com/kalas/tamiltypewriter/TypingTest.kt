@@ -13,6 +13,7 @@ import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,9 +36,19 @@ class TypingTest {
         context.startActivity(
             Intent(context, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
-        find(FIELD).click()
-        find(By.text("க"))
+        // The very first focus can come before the system has bound the keyboard.
+        for (attempt in 1..5) {
+            find(FIELD).click()
+            if (device.wait(Until.hasObject(key('f')), 4_000)) return
+        }
+        screenshot()
+        fail("the keyboard did not appear")
     }
+
+    private fun screenshot() = device.takeScreenshot(File(context.getExternalFilesDir(null), "keyboard.png"))
+
+    /** By class too: the text field may hold the same letter as the key. */
+    private fun key(ch: Char): BySelector = By.clazz("android.widget.TextView").text(engine.legend(ch)!!)
 
     private fun find(selector: BySelector): UiObject2 {
         val found = device.wait(Until.findObject(selector), 10_000)
@@ -61,7 +72,7 @@ class TypingTest {
                     check("$ch" in keysOf("shift")) { "$ch is not on the main layer" }
                     find(By.desc(context.getString(R.string.key_shift))).click()
                 }
-                find(By.text(engine.legend(ch)!!).clickable(true)).click()
+                find(key(ch)).click()
             }
         }
         device.waitForIdle()
@@ -84,8 +95,7 @@ class TypingTest {
     @Test
     fun touchKeyboard() {
         touch("jpk;H ")
-        val folder = File(context.getExternalFilesDir(null), "keyboard.png")
-        device.takeScreenshot(folder)
+        screenshot()
         assertEquals("தமிழ் ", text())
         touch("bkh;jj;k ")
         assertEquals("தமிழ் மொத்தம் ", text())
