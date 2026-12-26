@@ -40,6 +40,14 @@ final class Engine {
     func flush() -> Output { run { kte_flush(handle, $0) } }
     func reset() { kte_reset(handle) }
 
+    /// Key cap text, or nil if the layout leaves the key alone.
+    func legend(_ character: Character) -> String? {
+        guard let scalar = character.unicodeScalars.first else { return nil }
+        var buffer = [UInt16](repeating: 0, count: 16)
+        let length = kte_legend(handle, scalar.value, &buffer, buffer.count)
+        return length == 0 ? nil : String(decoding: buffer.prefix(length), as: UTF16.self)
+    }
+
     func setContext(_ context: Context) {
         switch context {
         case .unknown: kte_set_context(handle, -1)

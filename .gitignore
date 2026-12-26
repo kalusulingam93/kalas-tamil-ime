@@ -10,3 +10,5 @@ platforms/android/**/build
 *.p12
 *.pfx
 .DS_Store
+platforms/ios/build
+xcuserdata
