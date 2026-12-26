@@ -60,7 +60,10 @@ final class TypingUITests: XCTestCase {
         // Tapping the row's middle does nothing; the switch is at its end.
         if toggle.value as? String != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
         attach("enabled")
-        app.activate()
+        // A running app may not notice the new keyboard.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.textViews["field"].waitForExistence(timeout: 30))
     }
 
     private func key(_ name: String) -> XCUIElement {
@@ -102,14 +105,19 @@ final class TypingUITests: XCTestCase {
     }
 
     /// A syllable left open must stay where it was typed.
-    func testTappingElsewhereWhileComposing() {
-        type("mfkf")
-        let field = app.textViews["field"]
+    func testTappingElsewhereWhileComposing() throws {
+        type("mfmf kf kf")
+        let original = "அகஅக மக மக"
+        XCTAssertEqual(text, original)
         Thread.sleep(forTimeInterval: 1)
-        field.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 6, dy: 24)).tap()
+        app.textViews["field"].coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 12, dy: 24)).tap()
         Thread.sleep(forTimeInterval: 1)
         type("c ")
-        XCTAssertEqual(text, "உ அகமக")
+        // iPadOS picks the nearest word boundary, so only the rest is certain.
+        let changed = text
+        attach("elsewhere")
+        XCTAssertEqual(changed.replacingOccurrences(of: "உ ", with: ""), original)
+        try XCTSkipIf(changed.hasSuffix("உ "), "the tap did not move the cursor")
     }
 
     func testBackspaceAndReturn() {
