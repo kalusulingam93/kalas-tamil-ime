@@ -16,6 +16,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.3 }
+      - name: Make room for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo rm -rf "$ANDROID_HOME"/ndk/*
+          df -h / | tail -1
       - name: Install the SDK, NDK and Rust targets
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" > /dev/null
@@ -34,6 +39,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disk-size: 4G
+          emulator-boot-timeout: 300
           disable-animations: true
           script: bash platforms/android/ci-emulator.sh
       - run: |
