@@ -77,5 +77,11 @@ void UnregisterServer() {
                                    IID_ITfInputProcessorProfileMgr, profiles.PutVoid()))) {
         profiles->UnregisterProfile(kClsidTextService, kLangTamilIndia, kGuidProfile, 0);
     }
+    // UnregisterProfile leaves the text service's own key behind.
+    ComPtr<ITfInputProcessorProfiles> services;
+    if (SUCCEEDED(CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
+                                   IID_ITfInputProcessorProfiles, services.PutVoid()))) {
+        services->Unregister(kClsidTextService);
+    }
     RegDeleteTreeW(HKEY_LOCAL_MACHINE, ClsidKey().c_str());
 }
