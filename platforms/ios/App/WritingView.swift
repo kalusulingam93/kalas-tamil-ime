@@ -99,6 +99,7 @@ final class TypewriterTextView: UITextView {
         backgroundColor = .clear
         textContainerInset = UIEdgeInsets(top: 12, left: 8, bottom: 12, right: 8)
         autocorrectionType = .no
+        autocapitalizationType = .none
         spellCheckingType = .no
         smartQuotesType = .no
         smartDashesType = .no
@@ -114,7 +115,7 @@ final class TypewriterTextView: UITextView {
         var rest = Set<UIPress>()
         for press in presses {
             #if DEBUG
-            if let key = press.key { accessibilityLabel = "key \(key.keyCode.rawValue)" }
+            if let key = press.key { NSLog("kalaskey press %d", key.keyCode.rawValue) }
             #endif
             if let key = press.key, handle(key) { continue }
             rest.insert(press)
@@ -179,6 +180,21 @@ final class TypewriterTextView: UITextView {
         .keyboardLeftShift, .keyboardRightShift, .keyboardLeftControl, .keyboardRightControl, .keyboardLeftAlt,
         .keyboardRightAlt, .keyboardLeftGUI, .keyboardRightGUI, .keyboardCapsLock,
     ]
+
+    /// Backspace that did not arrive as a key press.
+    override func deleteBackward() {
+        #if DEBUG
+        NSLog("kalaskey deleteBackward")
+        #endif
+        if !shown.isEmpty, markedTextRange != nil, let engine {
+            let output = engine.backspace()
+            if output.consumed {
+                apply(output)
+                return
+            }
+        }
+        super.deleteBackward()
+    }
 
     // MARK: Text
 

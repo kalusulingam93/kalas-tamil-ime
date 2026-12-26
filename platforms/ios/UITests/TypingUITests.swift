@@ -154,17 +154,9 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 10))
         page.tap()
 
-        // XCTest's names for this key are ambiguous: find the one that sends
-        // Backspace (USB code 42) and not forward delete (76).
-        var backspace: String?
-        for candidate in ["\u{8}", "\u{7F}", XCUIKeyboardKey.delete.rawValue] {
-            app.typeKey(candidate, modifierFlags: [])
-            print("Backspace candidate \(candidate.unicodeScalars.map(\.value)): \(page.label)")
-            if backspace == nil && page.label == "key 42" { backspace = candidate }
-        }
         func press(_ keys: String) {
             for character in keys {
-                if character == "\u{8}" { app.typeKey(backspace ?? "\u{8}", modifierFlags: []) }
+                if character == "\u{8}" { app.typeKey("\u{8}", modifierFlags: []) }
                 else if let plain = shifted[character] { app.typeKey(String(plain), modifierFlags: .shift) }
                 else { app.typeKey(String(character), modifierFlags: []) }
             }
@@ -177,7 +169,6 @@ final class TypingUITests: XCTestCase {
         press("ab")
         XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ ab")
         app.typeKey(" ", modifierFlags: .control)
-        XCTAssertNotNil(backspace, "no key name sends Backspace")
         press("\u{8}\u{8} bfh\u{8}\u{8}\u{8}c")
         attach("writing")
         press(" ")
