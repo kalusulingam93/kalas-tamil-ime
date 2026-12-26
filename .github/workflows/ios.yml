@@ -14,6 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
+      - name: Install Rust if the image lacks it
+        run: |
+          ls ~/.cargo/bin 2>/dev/null | tr '\n' ' '; command -v cargo rustup || true
+          [ -x ~/.cargo/bin/rustup ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       - name: Type on a simulated iPad (9th generation)
         run: platforms/ios/scripts/test-simulator.sh
       - name: Screenshots
