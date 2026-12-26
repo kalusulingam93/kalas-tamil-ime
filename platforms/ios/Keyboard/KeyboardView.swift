@@ -87,6 +87,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         if wide == true {
             var rows = file.physicalRows.map { zip($0.plain, $0.shift).map { Key(plain: String($0), shift: String($1)) } }
             guard rows.count == 4 else { return [] }
+            // The file is in scan code order. Put these two where a Mac keyboard has them.
+            if let i = rows[2].firstIndex(where: { $0.plain == "`" }) { rows[0].insert(rows[2].remove(at: i), at: 0) }
+            if let i = rows[3].firstIndex(where: { $0.plain == "\\" }) { rows[1].append(rows[3].remove(at: i)) }
             rows[0].append(same("{backspace}"))
             rows[2].append(same("{enter}"))
             rows[3] = [same("{shift}")] + rows[3] + [same("{shift}")]
@@ -108,7 +111,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
             for key in row where globeVisible || key.plain != "{globe}" {
                 let button = makeButton(key)
                 line.addArrangedSubview(button)
-                let weight = Self.weight(key.plain)
+                let weight = weight(key.plain)
                 if let (reference, base) = first {
                     button.widthAnchor.constraint(equalTo: reference.widthAnchor, multiplier: weight / base).isActive = true
                 } else {
@@ -121,9 +124,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         refresh()
     }
 
-    private static func weight(_ token: String) -> CGFloat {
+    private func weight(_ token: String) -> CGFloat {
         switch token {
         case "{space}": return 6
+        case "{enter}" where wide == true: return 2
+        case "{shift}" where wide == true: return 1.8
         case "{shift}", "{backspace}", "{enter}", "{symbols}", "{main}", "{dismiss}": return 1.5
         default: return 1
         }
