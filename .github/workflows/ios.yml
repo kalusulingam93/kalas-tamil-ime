@@ -1,6 +1,9 @@
 name: iPad
 # macOS minutes cost ten times as much as Linux on private repositories.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tests: { description: Run the simulator tests, type: boolean, default: true }
 permissions:
   contents: read
 
@@ -15,9 +18,10 @@ jobs:
         run: |
           [ -x ~/.cargo/bin/cargo ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | RUSTUP_INIT_SKIP_PATH_CHECK=yes sh -s -- -y --profile minimal
       - name: Type on a simulated iPad (9th generation)
+        if: inputs.tests
         run: platforms/ios/scripts/test-simulator.sh
       - name: Screenshots
-        if: always()
+        if: always() && inputs.tests
         run: |
           cd platforms/ios && xcrun xcresulttool export attachments --path build/result.xcresult --output-path shots || exit 0
           for f in $(ls -S shots/*.png | head -4); do
@@ -28,3 +32,14 @@ jobs:
         run: |
           xcodebuild build -project platforms/ios/KalasTamil.xcodeproj -scheme KalasTamil -configuration Release \
             -destination generic/platform=iOS -derivedDataPath platforms/ios/build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Package for signing elsewhere
+        run: |
+          mkdir -p out/Payload
+          cp -R "platforms/ios/build/Build/Products/Release-iphoneos/Kalas_Tamil (OT).app" out/Payload/
+          app="out/Payload/Kalas_Tamil (OT).app"
+          ls "$app" "$app/PlugIns/KalasKeyboard.appex"
+          plutil -p "$app/PlugIns/KalasKeyboard.appex/Info.plist" | grep -E 'CFBundleIdentifier|PointIdentifier|Principal|MinimumOS'
+          lipo -info "$app/PlugIns/KalasKeyboard.appex/KalasKeyboard"
+          (cd out && zip -qry "Kalas_Tamil (OT).ipa" Payload && rm -r Payload)
+      - uses: actions/upload-artifact@v4
+        with: { name: ipad-ipa-unsigned, path: out }
