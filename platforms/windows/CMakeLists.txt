@@ -19,4 +19,10 @@ target_compile_definitions(KalasTamilTypewriter PRIVATE UNICODE _UNICODE _WIN32_
 target_compile_options(KalasTamilTypewriter PRIVATE /W4 /utf-8 /guard:cf)
 target_link_options(KalasTamilTypewriter PRIVATE /guard:cf /DYNAMICBASE /NXCOMPAT)
 target_link_libraries(KalasTamilTypewriter PRIVATE
-    "${KTE_LIB}" ole32 oleaut32 uuid advapi32 user32 ntdll userenv ws2_32 bcrypt)
+    "${KTE_LIB}" ole32 oleaut32 uuid advapi32 user32 ntdll userenv ws2_32 bcrypt synchronization)
+
+# Needs the keyboard installed and a desktop; see .github/workflows/windows.yml.
+add_executable(typing_test EXCLUDE_FROM_ALL test/typing_test.cpp)
+target_compile_definitions(typing_test PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
+target_compile_options(typing_test PRIVATE /W4 /utf-8)
+target_link_libraries(typing_test PRIVATE ole32 uuid user32)

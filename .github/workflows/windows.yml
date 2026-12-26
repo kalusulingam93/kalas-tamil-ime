@@ -43,8 +43,19 @@ jobs:
               if (-not (Test-Path "$env:ProgramFiles\KALAS\TamilTypewriter\$arch\$f")) { throw "$arch\$f is missing" }
             }
           }
+          foreach ($arch in 'x64', 'x86') {
+            cmake --build "platforms/windows/build/$arch" --config Release --target typing_test
+            if ($LASTEXITCODE) { throw 'typing_test did not build' }
+          }
+          $bad = 0
+          foreach ($arch in 'x64', 'x86') {
+            Write-Host "== typing test, $arch"
+            & "platforms/windows/build/$arch/Release/typing_test.exe"
+            if ($LASTEXITCODE) { $bad++ }
+          }
           $u = Start-Process "$env:ProgramFiles\KALAS\TamilTypewriter\unins000.exe" '/VERYSILENT /NORESTART' -Wait -PassThru
           if ($u.ExitCode) { throw "uninstall failed with $($u.ExitCode)" }
           if (Test-Path $tip) { throw 'the keyboard is still registered' }
+          if ($bad) { throw 'typing test failed' }
       - uses: actions/upload-artifact@v4
         with: { name: windows-setup-unsigned, path: 'platforms/windows/dist/*.exe' }
