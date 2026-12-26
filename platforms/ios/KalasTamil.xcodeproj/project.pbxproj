@@ -150,6 +150,7 @@
 		"5ACF6A700676E1C765665250" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
+				"KALAS_BUNDLE_ID" = "com.kalas.TamilTypewriter";
 				"ALWAYS_SEARCH_USER_PATHS" = "NO";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SDKROOT" = "iphoneos";
@@ -174,6 +175,7 @@
 		"462E7E275BF44AF4BBAF8E35" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
+				"KALAS_BUNDLE_ID" = "com.kalas.TamilTypewriter";
 				"ALWAYS_SEARCH_USER_PATHS" = "NO";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SDKROOT" = "iphoneos";
@@ -205,7 +207,7 @@
 		"072F556CCC48B65029498B58" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter.keyboard";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID).keyboard";
 				"PRODUCT_NAME" = "KalasKeyboard";
 				"INFOPLIST_FILE" = "Keyboard/Info.plist";
 				"SKIP_INSTALL" = "YES";
@@ -219,7 +221,7 @@
 		"66263294E66D8B650B42A0C9" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter.keyboard";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID).keyboard";
 				"PRODUCT_NAME" = "KalasKeyboard";
 				"INFOPLIST_FILE" = "Keyboard/Info.plist";
 				"SKIP_INSTALL" = "YES";
@@ -317,7 +319,7 @@
 		"279D8347B1F03FA17B355D58" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID)";
 				"PRODUCT_NAME" = "Kalas_Tamil (OT)";
 				"PRODUCT_MODULE_NAME" = "KalasTamil";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
@@ -331,7 +333,7 @@
 		"3F82ADB6B9021B269829D761" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID)";
 				"PRODUCT_NAME" = "Kalas_Tamil (OT)";
 				"PRODUCT_MODULE_NAME" = "KalasTamil";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
@@ -436,7 +438,7 @@
 		"6EB62439D40287D0C60B8F49" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter.uitests";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID).uitests";
 				"PRODUCT_NAME" = "KalasTamilUITests";
 				"TEST_TARGET_NAME" = "KalasTamil";
 			};
@@ -445,7 +447,7 @@
 		"CEDF98937DD0A40813E845F3" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.kalas.TamilTypewriter.uitests";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(KALAS_BUNDLE_ID).uitests";
 				"PRODUCT_NAME" = "KalasTamilUITests";
 				"TEST_TARGET_NAME" = "KalasTamil";
 			};
