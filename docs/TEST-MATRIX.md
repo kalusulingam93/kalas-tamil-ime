@@ -1,6 +1,6 @@
 # Test matrix
 
-Nothing here has been run yet. The engine behaviour behind each case is covered by
+The table below is still empty. The engine behaviour behind each case is covered by
 `cargo test`; this checks what only a real application can show.
 
 ## Cases
