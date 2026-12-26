@@ -151,5 +151,6 @@ or later.
 With a free Apple Account the app stops after 7 days and must be installed again. With the paid
 Apple Developer Program, use TestFlight (90 days per build) or register the devices (a year).
 
-iPadOS does not pass a hardware keyboard's keys to third-party keyboards, so this one works by
-touch only. The simulator tests are `platforms/ios/scripts/test-simulator.sh`.
+iPadOS does not pass a hardware keyboard's keys to third-party keyboards, so the
+keyboard itself works by touch only. The app has a writing page (`App/WritingView.swift`) where a
+hardware keyboard types this layout; copy the text from there into other apps. The simulator tests are `platforms/ios/scripts/test-simulator.sh`.
