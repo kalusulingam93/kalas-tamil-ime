@@ -1,7 +1,6 @@
 import XCTest
 
-/// Types on the real keyboard in the simulator. The keyboard has to be enabled
-/// first; see scripts/test-simulator.sh.
+/// Turns the keyboard on in Settings and types on it in the simulator.
 final class TypingUITests: XCTestCase {
     private let app = XCUIApplication()
 
@@ -16,12 +15,42 @@ final class TypingUITests: XCTestCase {
         app.launch()
         let field = app.textViews["field"]
         XCTAssertTrue(field.waitForExistence(timeout: 30))
+        if !Self.enabled {
+            enableInSettings()
+            Self.enabled = true
+        }
         field.tap()
-        if !key("f").waitForExistence(timeout: 15) {
+        // The keyboard used last comes up first; the globe key goes round.
+        for _ in 0..<4 where !key("f").waitForExistence(timeout: 6) {
+            let globe = app.buttons.matching(NSPredicate(format: "label IN %@", ["Next keyboard", "Next Keyboard", "Emoji"])).firstMatch
+            if globe.exists { globe.tap() }
+        }
+        if !key("f").exists {
             attach("no-keyboard")
             print(app.debugDescription)
             XCTFail("The keyboard did not appear")
         }
+    }
+
+    private static var enabled = false
+
+    /// The way the app's own instructions say.
+    private func enableInSettings() {
+        app.buttons["settings"].tap()
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        let keyboards = settings.descendants(matching: .any).matching(NSPredicate(format: "label == 'Keyboards'")).firstMatch
+        if !keyboards.waitForExistence(timeout: 30) {
+            attach("settings")
+            print(settings.debugDescription)
+            XCTFail("No Keyboards entry in the app's settings")
+        }
+        keyboards.tap()
+        let toggle = settings.switches.firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        // Tapping the row's middle does nothing; the switch is at its end.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        attach("enabled")
+        app.activate()
     }
 
     private func key(_ name: String) -> XCUIElement {

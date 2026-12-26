@@ -16,8 +16,15 @@ struct SetupView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Kalas_Tamil (OT)").font(.largeTitle.bold())
                 Text("தமிழ் பழைய தட்டச்சு").font(.title2).foregroundColor(.secondary)
-                step("1", "Settings > General > Keyboard > Keyboards திறக்கவும்.")
-                step("2", "Add New Keyboard... அழுத்தி, Kalas_Tamil (OT) தேர்ந்தெடுக்கவும்.")
+                step("1", "கீழே உள்ள நீலப் பொத்தானை அழுத்தவும். Settings திறக்கும்.")
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                } label: {
+                    Text("Settings திறக்கவும்").font(.title3.bold()).padding(.horizontal, 20).padding(.vertical, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("settings")
+                step("2", "Keyboards என்பதைத் தொட்டு, Kalas_Tamil (OT) என்பதை இயக்கவும். பிறகு இந்த app-க்குத் திரும்பவும்.")
                 step("3", "கீழே உள்ள பெட்டியைத் தொட்டு, 🌐 பொத்தானை அழுத்தி இந்த கீபோர்டுக்கு மாறவும்.")
                 Text("இங்கே தட்டச்சு செய்து பாருங்கள்:").font(.headline)
                 TextEditor(text: $text)
