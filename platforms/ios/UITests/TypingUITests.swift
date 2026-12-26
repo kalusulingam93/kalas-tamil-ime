@@ -96,21 +96,28 @@ final class TypingUITests: XCTestCase {
 
     private var text: String { app.textViews["field"].value as? String ?? "" }
 
-    /// Columns as on a real keyboard: each row starts a fixed part of a key later.
-    func testKeysStandWhereTouchTypistsExpect() {
+    /// The columns of Apple's own iPad keyboard, with the numbers above.
+    func testKeysStandAsOnApplesKeyboard() {
         func left(_ name: String) -> CGFloat { key(name).frame.minX }
         let unit = left("2") - left("1")
-        XCTAssertEqual((left("q") - left("1")) / unit, 0.5, accuracy: 0.05)
-        XCTAssertEqual((left("a") - left("q")) / unit, 0.25, accuracy: 0.05)
-        XCTAssertEqual((left("z") - left("a")) / unit, 0.5, accuracy: 0.05)
+        XCTAssertEqual((left("q") - left("1")) / unit, 0, accuracy: 0.05)
+        XCTAssertEqual((left("a") - left("q")) / unit, 0.4, accuracy: 0.05)
+        XCTAssertEqual((left("z") - left("q")) / unit, 1, accuracy: 0.05)
         XCTAssertEqual((left("p") - left("q")) / unit, 9, accuracy: 0.05)
-        key("{lock}").tap()
+        for name in "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./" { XCTAssertTrue(key(String(name)).isHittable, "\(name)") }
+        key("{shift}").tap()
+        key("{shift}").tap()
         key("z").tap()
         key("x").tap()
-        key("{lock}").tap()
+        key("{shift}").tap()
         type("z ")
-        attach("a-layout")
         XCTAssertEqual(text, "ஷஓண ")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        attach("landscape")
+        type("[g")
+        XCTAssertEqual(text, "ஷஓண பு")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     func testWords() {

@@ -36,6 +36,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     private var wide: Bool?
     private var globeVisible = true
     private var repeatTimer: Timer?
+    /// The field starts a search when return is pressed.
+    var searching = false {
+        didSet { if searching != oldValue { refresh() } }
+    }
 
     init(layout url: URL, legend: @escaping (Character) -> String?) {
         file = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(LayoutFile.self, from: $0) }
@@ -85,23 +89,26 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         guard let file else { return [[Key(plain: "{globe}", shift: "{globe}")]] }
         func same(_ token: String) -> Key { Key(plain: token, shift: token) }
         if wide == true {
-            var rows = file.physicalRows.map { zip($0.plain, $0.shift).map { Key(plain: String($0), shift: String($1)) } }
-            guard rows.count == 4 else { return [] }
-            // The file is in scan code order. Put these two where a Mac keyboard has them.
-            if let i = rows[2].firstIndex(where: { $0.plain == "`" }) { rows[0].insert(rows[2].remove(at: i), at: 0) }
-            if let i = rows[3].firstIndex(where: { $0.plain == "\\" }) { rows[1].append(rows[3].remove(at: i)) }
-            // With the widths in weight(_:), every row is 14.5 keys wide and each key
-            // stands above its neighbours as on a real keyboard, for touch typists.
-            rows[1].insert(same("{tab}"), at: 0)
-            rows[2].insert(same("{lock}"), at: 0)
-            rows[0].append(same("{backspace}"))
-            rows[2].append(same("{enter}"))
-            rows[3] = [same("{shift}")] + rows[3] + [same("{shift}")]
-            rows.append([same("{globe}"), same("{space}"), same("{dismiss}")])
-            return rows
+            return Self.padRows(file.physicalRows.map { zip($0.plain, $0.shift).map { Key(plain: String($0), shift: String($1)) } })
         }
         let layer = symbols ? file.touch.symbols : file.touch.main
         return zip(layer.plain, layer.shift).map { zip($0, $1).map(Key.init) }
+    }
+
+    /// Apple's iPad keyboard with a number row on top. Every row is 12 keys wide;
+    /// weight(_:) has the widths. Keys Apple does not show (\u{0BC1}, ஹ, ங) follow
+    /// the row they belong to, the three rarest stand beside the space bar.
+    private static func padRows(_ file: [[Key]]) -> [[Key]] {
+        func same(_ token: String) -> Key { Key(plain: token, shift: token) }
+        var all = Dictionary(file.joined().map { ($0.plain, $0) }, uniquingKeysWith: { first, _ in first })
+        func take(_ keys: String) -> [Key] { keys.compactMap { all.removeValue(forKey: String($0)) } }
+        return [
+            take("1234567890-") + [same("{backspace}")],
+            take("qwertyuiop[]"),
+            [same("{gap}")] + take("asdfghjkl;'") + [same("{enter}")],
+            [same("{shift}")] + take("zxcvbnm,./") + [same("{shift}")],
+            [same("{globe}")] + take("`\\") + [same("{space}")] + take("=") + [same("{dismiss}")],
+        ]
     }
 
     private func rebuild() {
@@ -113,7 +120,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
             line.spacing = 6
             var first: (UIView, CGFloat)?
             for key in row where globeVisible || key.plain != "{globe}" {
-                let button = makeButton(key)
+                let button = key.plain == "{gap}" ? UIView() : makeButton(key)
                 line.addArrangedSubview(button)
                 let weight = weight(key.plain)
                 if let (reference, base) = first {
@@ -124,21 +131,21 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
                 } else {
                     first = (button, weight)
                 }
-                buttons.append((button, key))
+                if let button = button as? KeyButton { buttons.append((button, key)) }
             }
             stack.addArrangedSubview(line)
         }
         refresh()
     }
 
-    /// Key widths. The wide ones are those of a Mac keyboard.
+    /// Key widths.
     private func weight(_ token: String) -> CGFloat {
         if wide == true {
             switch token {
-            case "{backspace}", "{tab}": return 1.5
-            case "{lock}", "{enter}": return 1.75
-            case "{shift}", "{globe}", "{dismiss}": return 2.25
-            case "{space}": return 10
+            case "{gap}": return 0.4
+            case "'", "{enter}": return 0.8 // Apple's wide return key, split in two
+            case "{space}": return 6
+            case "{dismiss}": return 2
             default: return 1
             }
         }
@@ -170,11 +177,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     private func refresh() {
         for (button, key) in buttons {
             switch key.plain {
-            case "{shift}": button.show(symbol: shift == .off ? "shift" : shift == .locked && wide != true ? "capslock.fill" : "shift.fill", label: "Shift")
-            case "{lock}": button.show(symbol: shift == .locked ? "capslock.fill" : "capslock", label: "Shift lock")
-            case "{tab}": button.show(symbol: "arrow.right.to.line", label: "Tab")
+            case "{shift}": button.show(symbol: shift == .off ? "shift" : shift == .locked ? "capslock.fill" : "shift.fill", label: "Shift")
             case "{backspace}": button.show(symbol: "delete.left", label: "Backspace")
-            case "{enter}": button.show(symbol: "return", label: "Enter")
+            case "{enter}": button.show(symbol: searching ? "magnifyingglass" : "return", label: searching ? "Search" : "Enter")
             case "{globe}": button.show(symbol: "globe", label: "Next keyboard")
             case "{dismiss}": button.show(symbol: "keyboard.chevron.compact.down", label: "Hide keyboard")
             case "{space}": button.show(text: "தமிழ்", corner: nil, label: "Space")
@@ -200,13 +205,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         UIDevice.current.playInputClick()
         switch key.plain {
         case "{shift}":
-            // Narrow screens have no lock key, so a second tap locks.
-            shift = shift == .off ? .once : shift == .once && wide != true ? .locked : .off
+            // A second tap locks, as on Apple's keyboard; a third releases.
+            shift = shift == .off ? .once : shift == .once ? .locked : .off
             refresh()
-        case "{lock}":
-            shift = shift == .locked ? .off : .locked
-            refresh()
-        case "{tab}": delegate?.keyboard(self, didType: "\t")
         case "{symbols}", "{main}":
             symbols = key.plain == "{symbols}"
             shift = .off

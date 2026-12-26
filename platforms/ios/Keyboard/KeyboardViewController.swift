@@ -40,6 +40,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         forget()
     }
 
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        keyboard?.searching = [.search, .google, .yahoo].contains(textDocumentProxy.returnKeyType ?? .default)
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         finish()
         super.viewWillDisappear(animated)

@@ -24,7 +24,7 @@ jobs:
         if: always() && inputs.tests
         run: |
           cd platforms/ios && xcrun xcresulttool export attachments --path build/result.xcresult --output-path shots || exit 0
-          for f in $(ls -S shots/*.png | head -4); do
+          for f in $(ls -S shots/*.png | head -5); do
             sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out s.jpg > /dev/null
             echo SCREENSHOT; base64 -i s.jpg | fold -w 4000 | sed 's/^/IMG:/'
           done
