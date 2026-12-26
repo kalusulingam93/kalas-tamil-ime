@@ -52,6 +52,7 @@ class TypingTest {
 
     private fun find(selector: BySelector): UiObject2 {
         val found = device.wait(Until.findObject(selector), 10_000)
+        if (found == null) screenshot()
         assertNotNull("not on screen: $selector", found)
         return found
     }
