@@ -1,9 +1,6 @@
 name: iPad
 # macOS minutes cost ten times as much as Linux on private repositories.
-on:
-  push:
-    paths: [platforms/ios/**, .github/workflows/ios.yml]
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
 

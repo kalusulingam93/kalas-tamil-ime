@@ -133,3 +133,23 @@ Put `kalasKeystore`, `kalasKeystorePassword`, `kalasKeyAlias` and `kalasKeyPassw
 target API 36 since 31 August 2026, which is what this project sets. For APKs shared outside
 Play, register for Android developer verification, which Google is extending worldwide
 in 2027: <https://developer.android.com/developer-verification>.
+
+## iPad and iPhone
+
+**Needs** a Mac with Xcode (the full app, not only the command line tools) and Rust. iPadOS 15
+or later.
+
+1. Open `platforms/ios/KalasTamil.xcodeproj`.
+2. In the project settings, choose your team under Signing & Capabilities for **both** targets,
+   `KalasTamil` and `KalasKeyboard`. If the identifier is taken, change `com.kalas` in both; the
+   keyboard's must stay the app's plus `.keyboard`.
+3. Connect the iPad, choose it as the destination and press Run. The first time, turn on
+   Settings > Privacy & Security > Developer Mode on the iPad, and trust the developer under
+   Settings > General > VPN & Device Management.
+4. Follow the three steps in the app.
+
+With a free Apple Account the app stops after 7 days and must be installed again. With the paid
+Apple Developer Program, use TestFlight (90 days per build) or register the devices (a year).
+
+iPadOS does not pass a hardware keyboard's keys to third-party keyboards, so this one works by
+touch only. The simulator tests are `platforms/ios/scripts/test-simulator.sh`.
