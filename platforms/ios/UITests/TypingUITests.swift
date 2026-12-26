@@ -156,7 +156,7 @@ final class TypingUITests: XCTestCase {
 
         func press(_ keys: String) {
             for character in keys {
-                if character == "\u{8}" { app.typeKey("\u{8}", modifierFlags: []) }
+                if character == "\u{8}" { pressUSBKey(0x2A) }
                 else if let plain = shifted[character] { app.typeKey(String(plain), modifierFlags: .shift) }
                 else { app.typeKey(String(character), modifierFlags: []) }
             }
@@ -179,6 +179,19 @@ final class TypingUITests: XCTestCase {
         app.buttons["எழுத"].firstMatch.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 10))
         XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ  உ ")
+    }
+
+    /// XCTest's typeKey cannot send Backspace, so this sends the USB key code itself.
+    private func pressUSBKey(_ usage: UInt64) {
+        typealias Make = @convention(c) (AnyClass, Selector, UInt64, UInt64, Double) -> NSObject?
+        typealias Perform = @convention(c) (NSObject, Selector, NSObject, UnsafeMutablePointer<NSError?>?) -> Bool
+        let make = NSSelectorFromString("deviceEventWithPage:usage:duration:")
+        let perform = NSSelectorFromString("performDeviceEvent:error:")
+        guard let type = NSClassFromString("XCDeviceEvent"), let maker = class_getClassMethod(type, make),
+              let performer = class_getInstanceMethod(XCUIDevice.self, perform),
+              let event = unsafeBitCast(method_getImplementation(maker), to: Make.self)(type, make, 7, usage, 0.05)
+        else { return XCTFail("this Xcode cannot send USB key codes") }
+        XCTAssertTrue(unsafeBitCast(method_getImplementation(performer), to: Perform.self)(XCUIDevice.shared, perform, event, nil))
     }
 
     func testBackspaceAndReturn() {

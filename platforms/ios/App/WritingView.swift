@@ -114,9 +114,6 @@ final class TypewriterTextView: UITextView {
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         var rest = Set<UIPress>()
         for press in presses {
-            #if DEBUG
-            if let key = press.key { NSLog("kalaskey press %d", key.keyCode.rawValue) }
-            #endif
             if let key = press.key, handle(key) { continue }
             rest.insert(press)
         }
@@ -183,9 +180,6 @@ final class TypewriterTextView: UITextView {
 
     /// Backspace that did not arrive as a key press.
     override func deleteBackward() {
-        #if DEBUG
-        NSLog("kalaskey deleteBackward")
-        #endif
         if !shown.isEmpty, markedTextRange != nil, let engine {
             let output = engine.backspace()
             if output.consumed {
