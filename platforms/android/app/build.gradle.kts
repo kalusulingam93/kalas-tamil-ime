@@ -17,7 +17,8 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         create("release") {
@@ -32,15 +33,16 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (hasProperty("kalasKeystore")) signingConfig = signingConfigs["release"]
+            // Without a release key the build gets the machine's debug key. It can be
+            // installed by hand, but not updated by a build from another machine.
+            signingConfig = signingConfigs[if (hasProperty("kalasKeystore")) "release" else "debug"]
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    testBuildType = "release" // test exactly what is given to people
     sourceSets["main"].assets.srcDir(repoRoot.resolve("layout"))
     sourceSets["main"].jniLibs.srcDir(nativeLibs)
 }
@@ -51,6 +53,9 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
 
 /** Needs: cargo install cargo-ndk; rustup target add the four targets. */
