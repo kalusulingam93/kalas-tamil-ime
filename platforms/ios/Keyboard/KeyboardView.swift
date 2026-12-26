@@ -90,6 +90,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
             // The file is in scan code order. Put these two where a Mac keyboard has them.
             if let i = rows[2].firstIndex(where: { $0.plain == "`" }) { rows[0].insert(rows[2].remove(at: i), at: 0) }
             if let i = rows[3].firstIndex(where: { $0.plain == "\\" }) { rows[1].append(rows[3].remove(at: i)) }
+            // With the widths in weight(_:), every row is 14.5 keys wide and each key
+            // stands above its neighbours as on a real keyboard, for touch typists.
+            rows[1].insert(same("{tab}"), at: 0)
+            rows[2].insert(same("{lock}"), at: 0)
             rows[0].append(same("{backspace}"))
             rows[2].append(same("{enter}"))
             rows[3] = [same("{shift}")] + rows[3] + [same("{shift}")]
@@ -113,7 +117,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
                 line.addArrangedSubview(button)
                 let weight = weight(key.plain)
                 if let (reference, base) = first {
-                    button.widthAnchor.constraint(equalTo: reference.widthAnchor, multiplier: weight / base).isActive = true
+                    // A key two units wide also covers the gap between them.
+                    let ratio = weight / base
+                    let gaps = line.spacing * ((weight - 1) - ratio * (base - 1))
+                    button.widthAnchor.constraint(equalTo: reference.widthAnchor, multiplier: ratio, constant: gaps).isActive = true
                 } else {
                     first = (button, weight)
                 }
@@ -124,12 +131,20 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         refresh()
     }
 
+    /// Key widths. The wide ones are those of a Mac keyboard.
     private func weight(_ token: String) -> CGFloat {
+        if wide == true {
+            switch token {
+            case "{backspace}", "{tab}": return 1.5
+            case "{lock}", "{enter}": return 1.75
+            case "{shift}", "{globe}", "{dismiss}": return 2.25
+            case "{space}": return 10
+            default: return 1
+            }
+        }
         switch token {
         case "{space}": return 6
-        case "{enter}" where wide == true: return 2
-        case "{shift}" where wide == true: return 1.8
-        case "{shift}", "{backspace}", "{enter}", "{symbols}", "{main}", "{dismiss}": return 1.5
+        case "{shift}", "{backspace}", "{enter}", "{symbols}", "{main}": return 1.5
         default: return 1
         }
     }
@@ -155,7 +170,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     private func refresh() {
         for (button, key) in buttons {
             switch key.plain {
-            case "{shift}": button.show(symbol: shift == .locked ? "capslock.fill" : shift == .once ? "shift.fill" : "shift", label: "Shift")
+            case "{shift}": button.show(symbol: shift == .off ? "shift" : shift == .locked && wide != true ? "capslock.fill" : "shift.fill", label: "Shift")
+            case "{lock}": button.show(symbol: shift == .locked ? "capslock.fill" : "capslock", label: "Shift lock")
+            case "{tab}": button.show(symbol: "arrow.right.to.line", label: "Tab")
             case "{backspace}": button.show(symbol: "delete.left", label: "Backspace")
             case "{enter}": button.show(symbol: "return", label: "Enter")
             case "{globe}": button.show(symbol: "globe", label: "Next keyboard")
@@ -183,8 +200,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         UIDevice.current.playInputClick()
         switch key.plain {
         case "{shift}":
-            shift = shift == .off ? .once : shift == .once ? .locked : .off
+            // Narrow screens have no lock key, so a second tap locks.
+            shift = shift == .off ? .once : shift == .once && wide != true ? .locked : .off
             refresh()
+        case "{lock}":
+            shift = shift == .locked ? .off : .locked
+            refresh()
+        case "{tab}": delegate?.keyboard(self, didType: "\t")
         case "{symbols}", "{main}":
             symbols = key.plain == "{symbols}"
             shift = .off

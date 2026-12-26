@@ -96,6 +96,23 @@ final class TypingUITests: XCTestCase {
 
     private var text: String { app.textViews["field"].value as? String ?? "" }
 
+    /// Columns as on a real keyboard: each row starts a fixed part of a key later.
+    func testKeysStandWhereTouchTypistsExpect() {
+        func left(_ name: String) -> CGFloat { key(name).frame.minX }
+        let unit = left("2") - left("1")
+        XCTAssertEqual((left("q") - left("1")) / unit, 0.5, accuracy: 0.05)
+        XCTAssertEqual((left("a") - left("q")) / unit, 0.25, accuracy: 0.05)
+        XCTAssertEqual((left("z") - left("a")) / unit, 0.5, accuracy: 0.05)
+        XCTAssertEqual((left("p") - left("q")) / unit, 9, accuracy: 0.05)
+        key("{lock}").tap()
+        key("z").tap()
+        key("x").tap()
+        key("{lock}").tap()
+        type("z ")
+        attach("a-layout")
+        XCTAssertEqual(text, "ஷஓண ")
+    }
+
     func testWords() {
         type("jpk;H ")
         attach("keyboard")
