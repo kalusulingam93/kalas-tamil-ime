@@ -3,7 +3,12 @@ import SwiftUI
 @main
 struct KalasApp: App {
     var body: some Scene {
-        WindowGroup { SetupView() }
+        WindowGroup {
+            TabView {
+                SetupView().tabItem { Label("அமைப்பு", systemImage: "gearshape") }
+                WritingView().tabItem { Label("எழுத", systemImage: "square.and.pencil") }
+            }
+        }
     }
 }
 

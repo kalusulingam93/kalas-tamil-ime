@@ -144,6 +144,32 @@ final class TypingUITests: XCTestCase {
         try XCTSkipIf(changed.hasSuffix("உ "), "the tap did not move the cursor")
     }
 
+    /// Hardware keys reach only the app itself, so this uses the writing page.
+    func testHardwareKeyboardOnTheWritingPage() {
+        app.terminate()
+        app.launchArguments = ["-draft", ""]
+        app.launch()
+        app.buttons["எழுத"].firstMatch.tap()
+        let page = app.textViews["writing"]
+        XCTAssertTrue(page.waitForExistence(timeout: 10))
+        page.tap()
+        func press(_ keys: String) {
+            for character in keys {
+                if character == "\u{8}" { app.typeKey(.delete, modifierFlags: []) }
+                else if let plain = shifted[character] { app.typeKey(String(plain), modifierFlags: .shift) }
+                else { app.typeKey(String(character), modifierFlags: []) }
+            }
+        }
+        press("jpk;H A500 [g;jjf;k ")
+        attach("writing")
+        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் ")
+        press("bfh\u{8}\u{8}\u{8}m ")
+        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ ")
+        app.typeKey(" ", modifierFlags: .control)
+        press("ab")
+        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ ab")
+    }
+
     func testBackspaceAndReturn() {
         type("f;\u{8}f")
         XCTAssertEqual(text, "கக")

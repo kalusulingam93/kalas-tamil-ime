@@ -12,6 +12,13 @@
 			"name" = "KalasApp.swift";
 			"sourceTree" = "SOURCE_ROOT";
 		};
+		"BADDEB0ACD1867F03C59FEF6" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/WritingView.swift";
+			"name" = "WritingView.swift";
+			"sourceTree" = "SOURCE_ROOT";
+		};
 		"979628559798619CC0F2DCC6" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "folder.assetcatalog";
@@ -103,6 +110,7 @@
 			"isa" = "PBXGroup";
 			"children" = (
 				"4F104B78D413C3C7FF856860",
+				"BADDEB0ACD1867F03C59FEF6",
 				"979628559798619CC0F2DCC6",
 			);
 			"sourceTree" = "<group>";
@@ -327,6 +335,8 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks";
+				"SWIFT_OBJC_BRIDGING_HEADER" = "../../core/ffi/include/kalas_tamil_core.h";
+				"OTHER_LDFLAGS" = "$(inherited) $(TARGET_TEMP_DIR)/libkalas_tamil_core.a";
 			};
 			"name" = "Debug";
 		};
@@ -341,6 +351,8 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"LD_RUNPATH_SEARCH_PATHS" = "$(inherited) @executable_path/Frameworks";
+				"SWIFT_OBJC_BRIDGING_HEADER" = "../../core/ffi/include/kalas_tamil_core.h";
+				"OTHER_LDFLAGS" = "$(inherited) $(TARGET_TEMP_DIR)/libkalas_tamil_core.a";
 			};
 			"name" = "Release";
 		};
@@ -365,15 +377,41 @@
 			"target" = "6333B02EFC6FE527A158DF86";
 			"targetProxy" = "C2435AB8A4A8A3B898C43645";
 		};
+		"231DB71175821EDBA7684DF7" = {
+			"isa" = "PBXShellScriptBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+			"name" = "Build the Rust engine";
+			"alwaysOutOfDate" = "1";
+			"inputPaths" = (
+			);
+			"outputPaths" = (
+				"$(TARGET_TEMP_DIR)/libkalas_tamil_core.a",
+			);
+			"shellPath" = "/bin/bash";
+			"shellScript" = "\"$PROJECT_DIR/scripts/build-rust.sh\"\n";
+		};
 		"62B2324BD3FA5BB7CFED2611" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "4F104B78D413C3C7FF856860";
+		};
+		"E40B4ABA9F79C6DCAE599756" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "BADDEB0ACD1867F03C59FEF6";
+		};
+		"25A3E85BA559667C7F809D1B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "1D50C4B9D4656EDF2219FF97";
 		};
 		"AB45CD4EE131F0FC89C9E4F8" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 				"62B2324BD3FA5BB7CFED2611",
+				"E40B4ABA9F79C6DCAE599756",
+				"25A3E85BA559667C7F809D1B",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -388,11 +426,16 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "979628559798619CC0F2DCC6";
 		};
+		"D9E982B641CA5B2AD2803087" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "FD2D39D0E5B817EB6D1A7148";
+		};
 		"9B1E3EEAAF942BC9DFA5FD71" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
 				"660FF23E2E0C8DEB441869AA",
+				"D9E982B641CA5B2AD2803087",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -429,6 +472,7 @@
 				"57BE89EA1E27508A774A41B0",
 			);
 			"buildPhases" = (
+				"231DB71175821EDBA7684DF7",
 				"AB45CD4EE131F0FC89C9E4F8",
 				"D6D54D94D12FD851103438C3",
 				"9B1E3EEAAF942BC9DFA5FD71",

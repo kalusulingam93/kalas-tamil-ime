@@ -48,6 +48,11 @@ final class Engine {
         return length == 0 ? nil : String(decoding: buffer.prefix(length), as: UTF16.self)
     }
 
+    /// US QWERTY character for a set-1 scan code, 0 if the layout does not map it.
+    func physicalCharacter(scan: UInt32, shift: Bool, capsLock: Bool) -> UInt32 {
+        kte_physical_char(handle, scan, shift ? 1 : 0, capsLock ? 1 : 0)
+    }
+
     func setContext(_ context: Context) {
         switch context {
         case .unknown: kte_set_context(handle, -1)
