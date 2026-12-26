@@ -145,29 +145,49 @@ final class TypingUITests: XCTestCase {
     }
 
     /// Hardware keys reach only the app itself, so this uses the writing page.
-    func testHardwareKeyboardOnTheWritingPage() {
+    /// Runs last: afterwards the simulator no longer offers the keys on screen.
+    func testWritingPageWithHardwareKeyboard() {
         app.terminate()
-        app.launchArguments = ["-draft", ""]
         app.launch()
         app.buttons["எழுத"].firstMatch.tap()
         let page = app.textViews["writing"]
         XCTAssertTrue(page.waitForExistence(timeout: 10))
         page.tap()
+
+        // XCTest's names for this key are ambiguous: find the one that sends
+        // Backspace (USB code 42) and not forward delete (76).
+        var backspace: String?
+        for candidate in ["\u{8}", "\u{7F}", XCUIKeyboardKey.delete.rawValue] {
+            app.typeKey(candidate, modifierFlags: [])
+            print("Backspace candidate \(candidate.unicodeScalars.map(\.value)): \(page.label)")
+            if backspace == nil && page.label == "key 42" { backspace = candidate }
+        }
         func press(_ keys: String) {
             for character in keys {
-                if character == "\u{8}" { app.typeKey(.delete, modifierFlags: []) }
+                if character == "\u{8}" { app.typeKey(backspace ?? "\u{8}", modifierFlags: []) }
                 else if let plain = shifted[character] { app.typeKey(String(plain), modifierFlags: .shift) }
                 else { app.typeKey(String(character), modifierFlags: []) }
             }
         }
         press("jpk;H A500 [g;jjf;k ")
-        attach("writing")
         XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் ")
-        press("bfh\u{8}\u{8}\u{8}m ")
-        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ ")
+        XCTAssertTrue(app.buttons["copy"].isEnabled)
+        press("m ")
         app.typeKey(" ", modifierFlags: .control)
         press("ab")
         XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ ab")
+        app.typeKey(" ", modifierFlags: .control)
+        XCTAssertNotNil(backspace, "no key name sends Backspace")
+        press("\u{8}\u{8} bfh\u{8}\u{8}\u{8}c")
+        attach("writing")
+        press(" ")
+        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ  உ ")
+        // The page keeps its text.
+        app.terminate()
+        app.launch()
+        app.buttons["எழுத"].firstMatch.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 10))
+        XCTAssertEqual(page.value as? String, "தமிழ் ₹500 புத்தகம் அ  உ ")
     }
 
     func testBackspaceAndReturn() {

@@ -113,6 +113,9 @@ final class TypewriterTextView: UITextView {
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         var rest = Set<UIPress>()
         for press in presses {
+            #if DEBUG
+            if let key = press.key { accessibilityLabel = "key \(key.keyCode.rawValue)" }
+            #endif
             if let key = press.key, handle(key) { continue }
             rest.insert(press)
         }
