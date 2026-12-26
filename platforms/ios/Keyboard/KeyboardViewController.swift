@@ -72,9 +72,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             contextAtStart = before
             engine.setContext(context)
         }
-        let output = engine.process(scalar.value)
+        var output = engine.process(scalar.value)
+        if !output.consumed { output.commit.append(character) }
         apply(output)
-        if !output.consumed { textDocumentProxy.insertText(String(character)) }
     }
 
     func keyboardDidBackspace(_ keyboard: KeyboardView) {
@@ -131,12 +131,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private func apply(_ output: Engine.Output) {
         let proxy = textDocumentProxy
         if !output.commit.isEmpty {
-            if shown.isEmpty {
-                proxy.insertText(output.commit)
-            } else {
-                mark(output.commit)
-                proxy.unmarkText()
-            }
+            // Replaces the marked text in one step. Marking the final text and
+            // then unmarking it loses letters: the app gets both calls late.
+            proxy.insertText(output.commit)
         }
         if !output.preedit.isEmpty {
             if !output.commit.isEmpty { contextAtStart += output.commit }
