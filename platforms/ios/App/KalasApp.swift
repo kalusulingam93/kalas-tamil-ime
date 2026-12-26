@@ -24,7 +24,7 @@ struct SetupView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("settings")
-                step("2", "Keyboards என்பதைத் தொட்டு, Kalas_Tamil (OT) என்பதை இயக்கவும். பிறகு இந்த app-க்குத் திரும்பவும்.")
+                step("2", "Apps பட்டியல் வந்தால் Kalas_Tamil (OT) தொடவும். பிறகு Keyboards தொட்டு, Kalas_Tamil (OT) என்பதை இயக்கவும். முடிந்ததும் இந்த app-க்குத் திரும்பவும்.")
                 step("3", "கீழே உள்ள பெட்டியைத் தொட்டு, 🌐 பொத்தானை அழுத்தி இந்த கீபோர்டுக்கு மாறவும்.")
                 Text("இங்கே தட்டச்சு செய்து பாருங்கள்:").font(.headline)
                 TextEditor(text: $text)

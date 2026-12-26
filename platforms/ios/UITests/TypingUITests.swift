@@ -39,7 +39,11 @@ final class TypingUITests: XCTestCase {
         app.buttons["settings"].tap()
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         let keyboards = settings.descendants(matching: .any).matching(NSPredicate(format: "label == 'Keyboards'")).firstMatch
-        if !keyboards.waitForExistence(timeout: 30) {
+        if !keyboards.waitForExistence(timeout: 15) {
+            // Settings sometimes stops at the list of apps.
+            settings.descendants(matching: .any).matching(NSPredicate(format: "label == 'Kalas_Tamil (OT)'")).firstMatch.tap()
+        }
+        if !keyboards.waitForExistence(timeout: 15) {
             attach("settings")
             print(settings.debugDescription)
             XCTFail("No Keyboards entry in the app's settings")
