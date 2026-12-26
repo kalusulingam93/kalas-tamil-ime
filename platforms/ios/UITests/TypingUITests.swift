@@ -21,7 +21,13 @@ final class TypingUITests: XCTestCase {
         }
         field.tap()
         // The keyboard used last comes up first; the globe key goes round.
-        for _ in 0..<4 where !key("f").waitForExistence(timeout: 6) {
+        for _ in 0..<7 where !key("f").waitForExistence(timeout: 6) {
+            // iPadOS explains the globe key once.
+            let tip = app.buttons["Continue"]
+            if tip.exists {
+                tip.tap()
+                continue
+            }
             let globe = app.buttons.matching(NSPredicate(format: "label IN %@", ["Next keyboard", "Next Keyboard", "Emoji"])).firstMatch
             if globe.exists { globe.tap() }
         }
@@ -52,7 +58,7 @@ final class TypingUITests: XCTestCase {
         let toggle = settings.switches.firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         // Tapping the row's middle does nothing; the switch is at its end.
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        if toggle.value as? String != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
         attach("enabled")
         app.activate()
     }
