@@ -1,0 +1,66 @@
+name: Windows
+on:
+  push:
+    paths: [core/**, layout/**, platforms/windows/**, .github/workflows/windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: platforms\windows\scripts\build.ps1
+        shell: pwsh
+      - name: Register and unregister both DLLs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $regsvr = @{ x64 = 'System32'; x86 = 'SysWOW64' }
+          foreach ($arch in $regsvr.Keys) {
+            $dll = Resolve-Path "platforms/windows/dist/$arch/KalasTamilTypewriter.dll"
+            foreach ($flags in @('/s'), @('/s', '/u')) {
+              $p = Start-Process "$env:WINDIR\$($regsvr[$arch])\regsvr32.exe" ($flags + "`"$dll`"") -Wait -PassThru
+              if ($p.ExitCode) { throw "$arch $flags failed with $($p.ExitCode)" }
+            }
+          }
+      - name: Build the setup program
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc platforms\windows\installer\setup.iss
+          if ($LASTEXITCODE) { throw 'Inno Setup failed' }
+      - name: Install, check and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item 'platforms/windows/dist/Kalas_Tamil (OT).exe'
+          $p = Start-Process $setup.FullName '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "setup failed with $($p.ExitCode)" }
+          $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{E3BC993D-804F-4F9D-8D4A-8B350F5494DF}\LanguageProfile\0x00000449'
+          Get-ChildItem $tip | Format-List
+          foreach ($arch in 'x64', 'x86') {
+            foreach ($f in 'KalasTamilTypewriter.dll', 'tamil-old-typewriter.json') {
+              if (-not (Test-Path "$env:ProgramFiles\KALAS\TamilTypewriter\$arch\$f")) { throw "$arch\$f is missing" }
+            }
+          }
+          foreach ($arch in 'x64', 'x86') {
+            cmake --build "platforms/windows/build/$arch" --config Release --target typing_test
+            if ($LASTEXITCODE) { throw 'typing_test did not build' }
+          }
+          $bad = 0
+          foreach ($arch in 'x64', 'x86') {
+            Write-Host "== typing test, $arch"
+            & "platforms/windows/build/$arch/Release/typing_test.exe"
+            if ($LASTEXITCODE) { $bad++ }
+          }
+          $u = Start-Process "$env:ProgramFiles\KALAS\TamilTypewriter\unins000.exe" '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($u.ExitCode) { throw "uninstall failed with $($u.ExitCode)" }
+          for ($i = 0; $i -lt 20 -and (Test-Path $tip); $i++) { Start-Sleep 1 }
+          Write-Host "registration gone after $i s"
+          if (Test-Path $tip) { Get-ChildItem $tip | Format-List; throw 'the keyboard is still registered' }
+          if ($bad) { throw 'typing test failed' }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-setup-unsigned, path: 'platforms/windows/dist/*.exe' }

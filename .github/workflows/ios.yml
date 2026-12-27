@@ -1,0 +1,51 @@
+name: iPad
+# macOS minutes cost ten times as much as Linux on private repositories.
+on:
+  workflow_dispatch:
+    inputs:
+      tests: { description: Run the simulator tests, type: boolean, default: true }
+permissions:
+  contents: read
+
+jobs:
+  ipad:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - name: Make sure rustup is where the build looks for it
+        run: |
+          [ -x ~/.cargo/bin/cargo ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | RUSTUP_INIT_SKIP_PATH_CHECK=yes sh -s -- -y --profile minimal
+      - name: Type on a simulated iPad (9th generation)
+        if: inputs.tests
+        run: platforms/ios/scripts/test-simulator.sh
+      - name: Screenshots
+        if: always() && inputs.tests
+        run: |
+          cd platforms/ios && xcrun xcresulttool export attachments --path build/result.xcresult --output-path shots || exit 0
+          for f in $(ls -S shots/*.png | head -5); do
+            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out s.jpg > /dev/null
+            echo SCREENSHOT; base64 -i s.jpg | fold -w 4000 | sed 's/^/IMG:/'
+          done
+      - name: Build for a real iPad, unsigned
+        run: |
+          xcodebuild build -project platforms/ios/KalasTamil.xcodeproj -scheme KalasTamil -configuration Release \
+            -destination generic/platform=iOS -derivedDataPath platforms/ios/build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: The identifier can be changed in one place
+        run: |
+          xcodebuild archive -project platforms/ios/KalasTamil.xcodeproj -scheme KalasTamil -destination generic/platform=iOS \
+            -archivePath /tmp/a.xcarchive CODE_SIGNING_ALLOWED=NO KALAS_BUNDLE_ID=com.example.test -quiet
+          app="/tmp/a.xcarchive/Products/Applications/Kalas_Tamil (OT).app"
+          for f in "$app/Info.plist" "$app/PlugIns/KalasKeyboard.appex/Info.plist"; do echo "ID: $(plutil -extract CFBundleIdentifier raw "$f")"; done
+      - name: Package for signing elsewhere
+        run: |
+          mkdir -p out/Payload
+          cp -R "platforms/ios/build/Build/Products/Release-iphoneos/Kalas_Tamil (OT).app" out/Payload/
+          app="out/Payload/Kalas_Tamil (OT).app"
+          ls "$app" "$app/PlugIns/KalasKeyboard.appex"
+          plutil -p "$app/PlugIns/KalasKeyboard.appex/Info.plist" | grep -E 'CFBundleIdentifier|PointIdentifier|Principal|MinimumOS'
+          lipo -info "$app/PlugIns/KalasKeyboard.appex/KalasKeyboard"
+          (cd out && zip -qry "Kalas_Tamil (OT).ipa" Payload && rm -r Payload)
+      - uses: actions/upload-artifact@v4
+        with: { name: ipad-ipa-unsigned, path: out }
