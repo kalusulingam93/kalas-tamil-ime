@@ -60,6 +60,7 @@ private:
     bool IsKeyboardDisabled(ITfContext* context) const;
     /// A classic control (EDIT and the like) that Windows adapts to TSF.
     static bool IsEmulated(ITfContext* context);
+    static bool SystemTypes(WPARAM vk, UINT scan, uint32_t ch);
     static bool IsEaten(Action action);
 
     /// Finish composing in the context that owns the composition.

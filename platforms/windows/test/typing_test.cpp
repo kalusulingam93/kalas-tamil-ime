@@ -22,6 +22,9 @@ const Case kCases[] = {
     {"mf\b\b ", L" "},                                                          // into finished text
     {"f; ", L"\u0B95 "},                                                        // pulli dropped
     {"f\rm ", L"\u0B95\r\n\u0B85 "},                                            // Enter while composing
+    {"1234567890-= #%&*()+ ", L"1234567890-= #%&*()+ "},
+    {"(f) f(m) ", L"(\u0B95) \u0B95(\u0B85) "},                                 // brackets around and inside words
+    {"$^ ^ ", L"\u0B9C\u0BC2 ^ "},                                               // ஜூ
     {":L 10:30 ", L"\u0B9F\u0BC2 10:30 "},                                     // டூ
 };
 
@@ -90,6 +93,7 @@ int main() {
     HWND window = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"typing test", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
                                   50, 50, 600, 300, nullptr, nullptr, nullptr, nullptr);
     int failures = 0;
+    for (const wchar_t* layout : {L"00000409", L"00000449"})
     for (const wchar_t* cls : {L"EDIT", L"RICHEDIT50W"}) {
         HWND edit = CreateWindowExW(0, cls, L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE, 10, 10, 560, 200,
                                     window, nullptr, nullptr, nullptr);
@@ -101,7 +105,20 @@ int main() {
         if (SUCCEEDED(hr))
             hr = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kLangTamilIndia, kClsidTextService, kGuidProfile, nullptr,
                                            TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
-        Pump(500);
+        Pump(300);
+        // Windows puts one of its own keyboards underneath: try with both.
+        const HKL wanted = LoadKeyboardLayoutW(layout, KLF_ACTIVATE);
+        Pump(300);
+        printf("layout %ls: wanted %p, active %p; its shifted number row:", layout, static_cast<void*>(wanted),
+               static_cast<void*>(GetKeyboardLayout(0)));
+        for (UINT scan = 2; scan <= 13; ++scan) {
+            BYTE state[256] = {};
+            state[VK_SHIFT] = state[VK_LSHIFT] = 0x80;
+            WCHAR t[8] = {};
+            const int n = ToUnicodeEx(MapVirtualKeyExW(scan, MAPVK_VSC_TO_VK, wanted), scan, state, t, 8, 4, wanted);
+            printf(" [%s]", Codes(std::wstring(t, n > 0 ? n : 0)).c_str());
+        }
+        printf("\n");
         printf("%ls: activate 0x%08lX, DLL %s\n", cls, static_cast<unsigned long>(hr),
                GetModuleHandleW(L"KalasTamilTypewriter.dll") ? "loaded" : "NOT LOADED");
 

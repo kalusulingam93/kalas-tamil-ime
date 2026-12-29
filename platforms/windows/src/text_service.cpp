@@ -219,6 +219,15 @@ bool TextService::IsEmulated(ITfContext* context) {
     return SUCCEEDED(context->GetStatus(&status)) && (status.dwStaticFlags & TF_SS_TRANSITORY);
 }
 
+bool TextService::SystemTypes(WPARAM vk, UINT scan, uint32_t ch) {
+    BYTE state[256] = {};
+    if (!GetKeyboardState(state)) return true;
+    WCHAR text[8] = {};
+    // Flag 4 leaves the keyboard's dead-key state alone (Windows 10 1607).
+    const int length = ToUnicodeEx(static_cast<UINT>(vk), scan, state, text, ARRAYSIZE(text), 4, GetKeyboardLayout(0));
+    return length == 1 && text[0] == ch;
+}
+
 bool TextService::IsEaten(Action action) {
     return action == Action::Type || action == Action::Backspace || action == Action::FlushAndResend;
 }
@@ -242,7 +251,11 @@ TextService::Key TextService::Classify(ITfContext* context, WPARAM vk, LPARAM in
     if (scan == 0 && vk != VK_PACKET) scan = MapVirtualKeyW(static_cast<UINT>(vk), MAPVK_VK_TO_VSC);
     if (scan == 0 || extended) return pass;
     const uint32_t ch = kte_physical_char(engine_, scan, IsDown(VK_SHIFT), GetKeyState(VK_CAPITAL) & 1);
-    if (ch == 0 || (!emulated && !kte_would_consume(engine_, ch))) return pass;
+    if (ch == 0) return pass;
+    // Keys the layout leaves alone may pass only if Windows would type the same
+    // character. Its own Tamil keyboard is active underneath and has other
+    // characters on Shift + the number row.
+    if (!emulated && !kte_would_consume(engine_, ch) && SystemTypes(vk, scan, ch)) return pass;
     return {Action::Type, ch};
 }
 
@@ -284,7 +297,7 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM vk, LPARAM info,
             if (!kte_is_composing(self->engine_))
                 kte_set_context(self->engine_, self->CharacterBeforeCursor(cookie, target.Get()));
             kte_process(self->engine_, key.ch, &out);
-            // Reached only in emulated contexts: type the character ourselves.
+            // Not a key of the layout, and passing it on would type it too late or wrong.
             if (!out.consumed && out.commit_len < KTE_COMMIT_CAP) out.commit[out.commit_len++] = static_cast<uint16_t>(key.ch);
         }
         self->Apply(cookie, target.Get(), out);

@@ -5,7 +5,7 @@
 [Setup]
 AppId={{F6DC5955-EB8A-4EF2-ACCB-B10CD102CAB6}
 AppName=Kalas_Tamil (OT)
-AppVersion=0.1.1
+AppVersion=0.1.2
 AppPublisher=KALAS (Kalusulingam Pitchaikani)
 AppContact=connect.kalas@gmail.com
 DefaultDirName={autopf}\KALAS\TamilTypewriter
