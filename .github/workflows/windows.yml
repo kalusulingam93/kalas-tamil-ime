@@ -51,10 +51,17 @@ jobs:
             if ($LASTEXITCODE) { throw 'typing_test did not build' }
           }
           $bad = 0
-          foreach ($arch in 'x64', 'x86') {
-            Write-Host "== typing test, $arch"
-            & "platforms/windows/build/$arch/Release/typing_test.exe"
-            if ($LASTEXITCODE) { $bad++ }
+          # Second round with Windows' own Tamil keyboard underneath, as on a PC set
+          # up for Tamil: it has no brackets, # % & * + or = on their usual keys.
+          foreach ($under in '', '0x04490449') {
+            if ($under) {
+              Get-ChildItem $tip | ForEach-Object { New-ItemProperty $_.PSPath SubstituteLayout -Value $under -Force | Out-Null }
+            }
+            foreach ($arch in 'x64', 'x86') {
+              Write-Host "== typing test, $arch $under"
+              & "platforms/windows/build/$arch/Release/typing_test.exe"
+              if ($LASTEXITCODE) { $bad++ }
+            }
           }
           $u = Start-Process "$env:ProgramFiles\KALAS\TamilTypewriter\unins000.exe" '/VERYSILENT /NORESTART' -Wait -PassThru
           if ($u.ExitCode) { throw "uninstall failed with $($u.ExitCode)" }
