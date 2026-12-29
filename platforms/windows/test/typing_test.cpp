@@ -106,14 +106,6 @@ int main() {
         ComPtr<ITfInputProcessorProfileMgr> profiles;
         HRESULT hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
                                       IID_ITfInputProcessorProfileMgr, profiles.PutVoid());
-        const char* under = getenv("KALAS_UNDER");
-        if (SUCCEEDED(hr) && under && !strcmp(under, "substitute")) {
-            const wchar_t dll[] = L"C:\\Program Files\\KALAS\\TamilTypewriter\\x64\\KalasTamilTypewriter.dll";
-            const HRESULT again = profiles->RegisterProfile(
-                kClsidTextService, kLangTamilIndia, kGuidProfile, kDescription, ARRAYSIZE(kDescription) - 1, dll,
-                ARRAYSIZE(dll) - 1, 0, LoadKeyboardLayoutW(L"00000449", 0), 0, TRUE, 0);
-            printf("substitute: 0x%08lX\n", static_cast<unsigned long>(again));
-        }
         if (SUCCEEDED(hr))
             hr = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kLangTamilIndia, kClsidTextService, kGuidProfile, nullptr,
                                            TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
