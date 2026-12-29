@@ -99,6 +99,10 @@ int main() {
                                     window, nullptr, nullptr, nullptr);
         if (!Foreground(window, edit)) printf("warning: the test window is not in the foreground\n");
 
+        // Windows puts one of its own keyboards underneath: try with both. Before ours: choosing one
+        // switches ours off.
+        const HKL wanted = LoadKeyboardLayoutW(layout, KLF_ACTIVATE);
+        Pump(300);
         ComPtr<ITfInputProcessorProfileMgr> profiles;
         HRESULT hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
                                       IID_ITfInputProcessorProfileMgr, profiles.PutVoid());
@@ -106,10 +110,9 @@ int main() {
             hr = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kLangTamilIndia, kClsidTextService, kGuidProfile, nullptr,
                                            TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
         Pump(300);
-        // Windows puts one of its own keyboards underneath: try with both.
-        const HKL wanted = LoadKeyboardLayoutW(layout, KLF_ACTIVATE);
-        Pump(300);
-        printf("layout %ls: wanted %p, active %p; its shifted number row:", layout, static_cast<void*>(wanted),
+        printf("%ls: activate 0x%08lX, DLL %s\n", cls, static_cast<unsigned long>(hr),
+               GetModuleHandleW(L"KalasTamilTypewriter.dll") ? "loaded" : "NOT LOADED");
+        printf("layout %ls: wanted %p, active %p; shifted number row of the first:", layout, static_cast<void*>(wanted),
                static_cast<void*>(GetKeyboardLayout(0)));
         for (UINT scan = 2; scan <= 13; ++scan) {
             BYTE state[256] = {};
@@ -119,8 +122,6 @@ int main() {
             printf(" [%s]", Codes(std::wstring(t, n > 0 ? n : 0)).c_str());
         }
         printf("\n");
-        printf("%ls: activate 0x%08lX, DLL %s\n", cls, static_cast<unsigned long>(hr),
-               GetModuleHandleW(L"KalasTamilTypewriter.dll") ? "loaded" : "NOT LOADED");
 
         for (const Case& c : kCases) {
             SetWindowTextW(edit, L"");
