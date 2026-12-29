@@ -51,11 +51,16 @@ jobs:
             if ($LASTEXITCODE) { throw 'typing_test did not build' }
           }
           $bad = 0
-          # Second round with Windows' own Tamil keyboard underneath, as on a PC set
+          # Later rounds put Windows' own Tamil keyboard underneath, as on a PC set
           # up for Tamil: it has no brackets, # % & * + or = on their usual keys.
-          foreach ($under in '', '0x04490449') {
-            if ($under) {
-              Get-ChildItem $tip | ForEach-Object { New-ItemProperty $_.PSPath SubstituteLayout -Value $under -Force | Out-Null }
+          foreach ($under in '', 'substitute', 'tamil-first') {
+            $env:KALAS_UNDER = $under
+            if ($under -eq 'tamil-first') {
+              Set-WinUserLanguageList ta-IN -Force
+              Set-WinDefaultInputMethodOverride -InputTip '0449:00000449'
+              New-Item 'HKCU:\Keyboard Layout\Substitutes' -Force | Out-Null
+              New-ItemProperty 'HKCU:\Keyboard Layout\Substitutes' 00000409 -Value 00000449 -Force | Out-Null
+              Get-ItemProperty 'HKCU:\Keyboard Layout\Preload' | Format-List
             }
             foreach ($arch in 'x64', 'x86') {
               Write-Host "== typing test, $arch $under"
