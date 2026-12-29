@@ -60,6 +60,11 @@ jobs:
               New-ItemProperty 'HKCU:\Keyboard Layout\Substitutes' 00000409 -Value 00000449 -Force | Out-Null
               Get-ItemProperty 'HKCU:\Keyboard Layout\Preload' | Format-List
               Stop-Process -Name ctfmon -Force -ErrorAction SilentlyContinue; Start-Process ctfmon.exe; Start-Sleep 3
+              # The first window after this switch keeps Windows' own keyboard,
+              # whatever is chosen, so spend it on a run that does not count.
+              & "platforms/windows/build/x64/Release/typing_test.exe" | Select-String 'layout|failed'
+              $global:LASTEXITCODE = 0
+              Write-Host '== end of the uncounted run'
             }
             foreach ($arch in 'x64', 'x86') {
               Write-Host "== typing test, $arch $under"

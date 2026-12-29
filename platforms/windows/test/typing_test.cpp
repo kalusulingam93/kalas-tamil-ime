@@ -106,12 +106,10 @@ int main() {
         ComPtr<ITfInputProcessorProfileMgr> profiles;
         HRESULT hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
                                       IID_ITfInputProcessorProfileMgr, profiles.PutVoid());
-        // The first choice after a change of language can still lose to Windows' own.
-        for (int i = 0; SUCCEEDED(hr) && i < 2; ++i) {
-        hr = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kLangTamilIndia, kClsidTextService, kGuidProfile, nullptr,
-                                       TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
-            Pump(300);
-        }
+        if (SUCCEEDED(hr))
+            hr = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kLangTamilIndia, kClsidTextService, kGuidProfile, nullptr,
+                                           TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+        Pump(300);
         printf("%ls: activate 0x%08lX, DLL %s\n", cls, static_cast<unsigned long>(hr),
                GetModuleHandleW(L"KalasTamilTypewriter.dll") ? "loaded" : "NOT LOADED");
         printf("layout %ls: wanted %p, active %p; shifted number row of the first:", layout, static_cast<void*>(wanted),
