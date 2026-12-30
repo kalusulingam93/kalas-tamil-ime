@@ -28,8 +28,9 @@ Download the file for your device from [`app/`](app).
 - **Windows** (10 or later, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
   Windows may warn about it or block it.
   Setup கோப்பை இயக்கி, Win+Space அழுத்தி மாறவும். கையொப்பம் இல்லாததால் Windows எச்சரிக்கலாம் அல்லது தடுக்கலாம்.
-- **Mac** (Apple chip, macOS 12 or later): open the DMG and follow the "Read me" file inside.
-  DMG-ஐத் திறந்து, உள்ளே உள்ள "Read me" கோப்பில் உள்ளபடி செய்யவும்.
+- **Mac** (Apple chip, macOS 12 or later): the DMG is not signed by an Apple-registered developer, so macOS blocks it
+  on other Macs. For now, build it yourself: [docs/BUILD.md](docs/BUILD.md#macos).
+  DMG-இல் Apple பதிவு பெற்ற கையொப்பம் இல்லாததால் மற்ற Mac-களில் அது தடுக்கப்படும். இப்போதைக்கு நீங்களே build செய்ய வேண்டும்.
 - **iPad**: the file must be signed first, see [FOR-THE-SIGNER.md](platforms/ios/FOR-THE-SIGNER.md).
   நிறுவும் முன் கையொப்பம் தேவை.
 
