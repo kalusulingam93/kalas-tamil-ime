@@ -1,9 +1,8 @@
 # Contributing
 
 Thank you for helping. You can write in Tamil or English.
-உதவ முன்வந்ததற்கு நன்றி. தமிழிலோ ஆங்கிலத்திலோ எழுதலாம்.
 
-## Reporting a problem / பிழையைத் தெரிவிக்க
+## Reporting a problem
 
 Open an [issue](https://github.com/kalusulingam93/kalas-tamil-ime/issues) and say:
 
@@ -12,8 +11,7 @@ Open an [issue](https://github.com/kalusulingam93/kalas-tamil-ime/issues) and sa
 3. The keys you pressed, in order
 4. What appeared, and what you expected
 
-சாதனம், எந்தச் செயலியில் தட்டச்சு செய்தீர்கள், வரிசையாக அழுத்திய பொத்தான்கள், வந்த எழுத்து,
-வர வேண்டிய எழுத்து ஆகியவற்றைக் குறிப்பிடவும். அலுவலக அல்லது தனிப்பட்ட தகவல்களைப் பதிவிட வேண்டாம்.
+Please do not post office or personal information.
 
 You do not need to write code to help: trying the tests in
 [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md) on a real device is just as useful.

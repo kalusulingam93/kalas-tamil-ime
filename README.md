@@ -1,5 +1,9 @@
 # Kalas_Tamil (OT)
 
+தமிழ் பழைய தட்டச்சு (Old Typewriter) முறையில் Windows, Mac, Android, iPad ஆகியவற்றில் தட்டச்சு
+செய்ய உதவும் இலவச, திறந்த மூல கீபோர்டு இது. தட்டச்சுப் பயிற்சியில் கற்ற அதே முறை: புள்ளியை
+முதலில் அடித்து, பிறகு எழுத்தை அடிக்க வேண்டும். எழுத்துகள் யூனிகோடில் வருவதால் தனி எழுத்துரு தேவையில்லை.
+
 A native Tamil input method for Windows, macOS, Android and iPad with one layout: the
 Tamil Old Typewriter, with the pulli typed before its letter. It outputs plain Unicode and never sets a font.
 
@@ -10,29 +14,16 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 > **Beta.** Please read [Status](#status) before relying on it for work, and report problems in
 > [Issues](https://github.com/kalusulingam93/kalas-tamil-ime/issues).
 
-## தமிழில்
+## Install
 
-தமிழ் பழைய தட்டச்சு (Old Typewriter) முறையில் Windows, Mac, Android, iPad ஆகியவற்றில் தட்டச்சு
-செய்ய உதவும் இலவச, திறந்த மூல கீபோர்டு இது. தட்டச்சுப் பயிற்சியில் கற்ற அதே முறை: புள்ளியை
-முதலில் அடித்து, பிறகு எழுத்தை அடிக்க வேண்டும். எழுத்துகள் யூனிகோடில் வருவதால் தனி எழுத்துரு தேவையில்லை.
-
-இது **சோதனைப் பதிப்பு (beta)**. பிழை இருந்தால்
-[Issues](https://github.com/kalusulingam93/kalas-tamil-ime/issues) பக்கத்தில் தமிழிலேயே எழுதலாம்.
-
-## Install / நிறுவுதல்
-
-**Download / பதிவிறக்கம்:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
+**Download:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
 
 - **Android** (9 or later): open the APK, then open **Kalas_Tamil (OT)** and follow its two buttons.
-  APK-ஐ நிறுவி, செயலியைத் திறந்து, அதில் உள்ள இரண்டு பொத்தான்களை அழுத்தவும்.
 - **Windows** (10 or later, 64-bit or 32-bit, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
   Windows may warn about it or block it.
-  Setup கோப்பை இயக்கி, Win+Space அழுத்தி மாறவும். கையொப்பம் இல்லாததால் Windows எச்சரிக்கலாம் அல்லது தடுக்கலாம்.
 - **Mac** (Apple chip or Intel, macOS 12 or later): open the DMG and follow the read-me inside. It is not signed by an
   Apple-registered developer yet, so macOS may block it. You can also build it yourself: [docs/BUILD.md](docs/BUILD.md#macos).
-  DMG-ஐத் திறந்து, அதில் உள்ள குறிப்பைப் பின்பற்றவும். Apple பதிவு பெற்ற கையொப்பம் இன்னும் இல்லாததால் macOS தடுக்கலாம்.
 - **iPad**: the file must be signed first, see [FOR-THE-SIGNER.md](platforms/ios/FOR-THE-SIGNER.md).
-  நிறுவும் முன் கையொப்பம் தேவை.
 
 ## Status
 
@@ -128,7 +119,7 @@ unknown fields are errors. If it cannot be loaded, keys pass through as English.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). தமிழிலும் எழுதலாம்.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
