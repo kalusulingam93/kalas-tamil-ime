@@ -4,6 +4,9 @@
 செய்ய உதவும் இலவச, திறந்த மூல கீபோர்டு இது. தட்டச்சுப் பயிற்சியில் கற்ற அதே முறை: புள்ளியை
 முதலில் அடித்து, பிறகு எழுத்தை அடிக்க வேண்டும். எழுத்துகள் யூனிகோடில் வருவதால் தனி எழுத்துரு தேவையில்லை.
 
+[![Download for Android](https://img.shields.io/badge/Download-Android-2E7D32?style=for-the-badge&logo=android&logoColor=white)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-1565C0?style=for-the-badge)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe)
+
 A native Tamil input method for Windows, macOS, Android and iPad with one layout: the
 Tamil Old Typewriter, with the pulli typed before its letter. It outputs plain Unicode and never sets a font.
 
