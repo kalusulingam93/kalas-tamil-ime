@@ -21,7 +21,7 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 
 ## Install / நிறுவுதல்
 
-**Download / பதிவிறக்கம்:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
+**Download / பதிவிறக்கம்:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
 
 - **Android** (9 or later): open the APK, then open **Kalas_Tamil (OT)** and follow its two buttons.
   APK-ஐ நிறுவி, செயலியைத் திறந்து, அதில் உள்ள இரண்டு பொத்தான்களை அழுத்தவும்.
