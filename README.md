@@ -27,7 +27,6 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
   APK-ஐ நிறுவி, செயலியைத் திறந்து, அதில் உள்ள இரண்டு பொத்தான்களை அழுத்தவும்.
 - **Windows** (10 or later, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
   Windows may warn about it or block it.
-  This file is 0.1.1: brackets and some symbols may not work if Windows' own Tamil keyboard is also in use.
   Setup கோப்பை இயக்கி, Win+Space அழுத்தி மாறவும். கையொப்பம் இல்லாததால் Windows எச்சரிக்கலாம் அல்லது தடுக்கலாம்.
 - **Mac** (Apple chip, macOS 12 or later): the DMG is not signed by an Apple-registered developer, so macOS blocks it
   on other Macs. For now, build it yourself: [docs/BUILD.md](docs/BUILD.md#macos).
