@@ -26,3 +26,8 @@ add_executable(typing_test EXCLUDE_FROM_ALL test/typing_test.cpp)
 target_compile_definitions(typing_test PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 target_compile_options(typing_test PRIVATE /W4 /utf-8)
 target_link_libraries(typing_test PRIVATE ole32 uuid user32)
+
+add_executable(toggle EXCLUDE_FROM_ALL test/toggle.cpp)
+target_compile_definitions(toggle PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
+target_compile_options(toggle PRIVATE /W4 /utf-8)
+target_link_libraries(toggle PRIVATE ole32 uuid user32)

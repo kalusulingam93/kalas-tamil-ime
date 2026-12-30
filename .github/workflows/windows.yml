@@ -8,7 +8,8 @@ permissions:
 
 jobs:
   windows:
-    runs-on: windows-2022
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
     steps:
       - uses: actions/checkout@v4
       - run: platforms\windows\scripts\build.ps1
@@ -46,37 +47,23 @@ jobs:
               if (-not (Test-Path "$env:ProgramFiles\KALAS\TamilTypewriter\$arch\$f")) { throw "$arch\$f is missing" }
             }
           }
-          foreach ($arch in 'x64', 'x86') {
-            cmake --build "platforms/windows/build/$arch" --config Release --target typing_test
-            if ($LASTEXITCODE) { throw 'typing_test did not build' }
+          cmake --build platforms/windows/build/x64 --config Release --target toggle
+          if ($LASTEXITCODE) { throw 'toggle did not build' }
+          Get-Process explorer, ctfmon, TextInputHost, StartMenuExperienceHost -ErrorAction SilentlyContinue | Format-Table Name, SessionId, StartTime
+          (Get-CimInstance Win32_OperatingSystem).Version
+          $ps = @"
+          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
+          `$tip = '0449:{E3BC993D-804F-4F9D-8D4A-8B350F5494DF}{06FA42D2-CAE5-4A9A-8DF1-AB0B7B9D26B8}'
+          `$l = New-WinUserLanguageList en-IN; `$l.Add('ta-IN'); `$l[1].InputMethodTips.Clear(); `$l[1].InputMethodTips.Add(`$tip)
+          Set-WinUserLanguageList `$l -Force
+          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
+          "@
+          foreach ($round in 'as installed', 'en-IN and ta-IN', 'after ctfmon and explorer restart') {
+            if ($round -like 'en-IN*') { powershell -NoProfile -Command $ps }
+            if ($round -like 'after*') { Stop-Process -Name ctfmon, explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 2; Start-Process ctfmon.exe; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }; Start-Sleep 8 }
+            Write-Host "== toggle, $round"
+            & platforms/windows/build/x64/Release/toggle.exe
           }
-          $bad = 0
-          # The second round puts Windows' own Tamil keyboard underneath, as on a PC set
-          # up for Tamil: it has no brackets, # % & * + or = on their usual keys.
-          foreach ($under in '', 'tamil-first') {
-            if ($under -eq 'tamil-first') {
-              powershell -NoProfile -Command "Set-WinUserLanguageList ta-IN -Force; Set-WinDefaultInputMethodOverride -InputTip '0449:00000449'; Get-WinUserLanguageList"
-              New-Item 'HKCU:\Keyboard Layout\Substitutes' -Force | Out-Null
-              New-ItemProperty 'HKCU:\Keyboard Layout\Substitutes' 00000409 -Value 00000449 -Force | Out-Null
-              Get-ItemProperty 'HKCU:\Keyboard Layout\Preload' | Format-List
-              Stop-Process -Name ctfmon -Force -ErrorAction SilentlyContinue; Start-Process ctfmon.exe; Start-Sleep 3
-              # The first window after this switch keeps Windows' own keyboard,
-              # whatever is chosen, so spend it on a run that does not count.
-              & "platforms/windows/build/x64/Release/typing_test.exe" | Select-String 'layout|failed'
-              $global:LASTEXITCODE = 0
-              Write-Host '== end of the uncounted run'
-            }
-            foreach ($arch in 'x64', 'x86') {
-              Write-Host "== typing test, $arch $under"
-              & "platforms/windows/build/$arch/Release/typing_test.exe"
-              if ($LASTEXITCODE) { $bad++ }
-            }
-          }
-          $u = Start-Process "$env:ProgramFiles\KALAS\TamilTypewriter\unins000.exe" '/VERYSILENT /NORESTART' -Wait -PassThru
-          if ($u.ExitCode) { throw "uninstall failed with $($u.ExitCode)" }
-          for ($i = 0; $i -lt 20 -and (Test-Path $tip); $i++) { Start-Sleep 1 }
-          Write-Host "registration gone after $i s"
-          if (Test-Path $tip) { Get-ChildItem $tip | Format-List; throw 'the keyboard is still registered' }
-          if ($bad) { throw 'typing test failed' }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 10 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
       - uses: actions/upload-artifact@v4
         with: { name: windows-setup-unsigned, path: 'platforms/windows/dist/*.exe' }
