@@ -61,3 +61,27 @@ jobs:
           hdiutil detach /tmp/kt
       - uses: actions/upload-artifact@v4
         with: { name: mac-universal, path: Kalas_Tamil-Mac.dmg }
+
+  # On main, keep the finished file in app/, where the download links point.
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: mac-universal, path: built }
+      - run: |
+          set -euo pipefail
+          mv "built/Kalas_Tamil-Mac.dmg" "app/Kalas_Tamil-Mac.dmg" && rm -r built
+          rm -f app/Kalas_Tamil-Mac-AppleSilicon.dmg
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A app
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Kalas_Tamil-Mac.dmg [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
