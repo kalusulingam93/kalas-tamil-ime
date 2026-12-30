@@ -58,6 +58,12 @@ jobs:
           Set-WinUserLanguageList `$l -Force
           Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
           "@
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          foreach ($x in 'x64', 'x86') { Write-Host "== imports $x"; & $vs /nologo /dependents "$env:ProgramFiles\KALAS\TamilTypewriter\$x\KalasTamilTypewriter.dll" | Select-String '\.dll' }
+          Write-Host '== diagnose'
+          Get-Content platforms/windows/test/diagnose.ps1 -Raw | Set-Clipboard
+          powershell -NoProfile -ExecutionPolicy Bypass -File platforms/windows/test/diagnose.ps1
+          Write-Host '== end diagnose'
           foreach ($round in 'as installed', 'en-IN and ta-IN', 'after ctfmon and explorer restart') {
             if ($round -like 'en-IN*') { powershell -NoProfile -Command $ps }
             if ($round -like 'after*') { Stop-Process -Name ctfmon, explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 2; Start-Process ctfmon.exe; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }; Start-Sleep 8 }
