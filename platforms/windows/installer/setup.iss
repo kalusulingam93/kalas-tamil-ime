@@ -12,8 +12,9 @@ DefaultDirName={autopf}\KALAS\TamilTypewriter
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
-; An x64 DLL cannot load into native Arm64 apps, so do not offer the install there.
-ArchitecturesAllowed=x64os
+; One setup program for 64-bit and 32-bit Windows. An x64 DLL cannot load into native
+; Arm64 apps, so do not offer the install there.
+ArchitecturesAllowed=x64os or x86os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
 OutputDir=..\dist
@@ -24,9 +25,10 @@ CloseApplications=no
 RestartIfNeededByRun=no
 
 [Files]
-Source: "..\dist\x64\tamil-old-typewriter.json"; DestDir: "{app}\x64"; Flags: ignoreversion
+; 32-bit Windows gets the x86 files only.
+Source: "..\dist\x64\tamil-old-typewriter.json"; DestDir: "{app}\x64"; Flags: ignoreversion; Check: Is64BitInstallMode
 Source: "..\dist\x86\tamil-old-typewriter.json"; DestDir: "{app}\x86"; Flags: ignoreversion
-Source: "..\dist\x64\KalasTamilTypewriter.dll"; DestDir: "{app}\x64"; Flags: ignoreversion restartreplace uninsrestartdelete regserver 64bit
+Source: "..\dist\x64\KalasTamilTypewriter.dll"; DestDir: "{app}\x64"; Flags: ignoreversion restartreplace uninsrestartdelete regserver 64bit; Check: Is64BitInstallMode
 Source: "..\dist\x86\KalasTamilTypewriter.dll"; DestDir: "{app}\x86"; Flags: ignoreversion restartreplace uninsrestartdelete regserver 32bit
 
 [Code]

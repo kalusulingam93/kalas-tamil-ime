@@ -1,0 +1,63 @@
+name: macOS
+# Builds one disk image for Apple silicon and Intel Macs.
+# With the four secrets below it is signed and notarized, so other Macs accept it.
+# Without them it is ad hoc signed, and Gatekeeper blocks it on other Macs.
+#   MAC_CERT_P12       Developer ID Application certificate, base64
+#   MAC_CERT_PASSWORD  its password
+#   NOTARY_APPLE_ID    Apple ID; NOTARY_PASSWORD an app-specific password
+#   (the team is read from the certificate)
+on:
+  push:
+    paths: [core/**, layout/**, assets/**, platforms/macos/**, .github/workflows/macos.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-14
+    env:
+      ARCHS: arm64 x86_64
+      CERT: ${{ secrets.MAC_CERT_P12 }}
+      CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+      APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Load the signing certificate
+        if: env.CERT != ''
+        run: |
+          set -euo pipefail
+          chain="$RUNNER_TEMP/sign.keychain-db"; pass=$(uuidgen)
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$pass" "$chain"
+          security set-keychain-settings -lut 3600 "$chain"
+          security unlock-keychain -p "$pass" "$chain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$chain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$chain" > /dev/null
+          security list-keychains -d user -s "$chain" login.keychain-db
+          rm "$RUNNER_TEMP/cert.p12"
+          id=$(security find-identity -v -p codesigning "$chain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+          team=$(echo "$id" | sed -n 's/.*(\(.*\))$/\1/p')
+          xcrun notarytool store-credentials kalas --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$team" --keychain "$chain"
+          security default-keychain -s "$chain"
+          { echo "SIGN_ID=$id"; echo "NOTARY_PROFILE=kalas"; } >> "$GITHUB_ENV"
+      - run: platforms/macos/scripts/build.sh
+      - name: Check both architectures
+        run: |
+          set -euo pipefail
+          bin=platforms/macos/dist/KalasTamilTypewriter.app/Contents/MacOS/KalasTamilTypewriter
+          lipo -info "$bin"
+          lipo "$bin" -verify_arch arm64 x86_64
+      - name: Make the disk image
+        run: OUT="$PWD/Kalas_Tamil-Mac.dmg" platforms/macos/scripts/make-dmg.sh
+      - name: Open the disk image and check what is inside
+        run: |
+          set -euo pipefail
+          hdiutil attach Kalas_Tamil-Mac.dmg -mountpoint /tmp/kt -nobrowse
+          ls -la /tmp/kt
+          codesign --verify --strict --verbose=2 "/tmp/kt/Kalas_Tamil (OT).app"
+          hdiutil detach /tmp/kt
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-universal, path: Kalas_Tamil-Mac.dmg }
