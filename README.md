@@ -45,7 +45,7 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 | Windows adapter | Built with MSVC, installed, typed into with real key events and uninstalled on Windows Server 2022 by `.github/workflows/windows.yml`. Basic typing also checked in Word and Excel on a real PC. **Not signed; not yet tried on 32-bit Windows** |
 | macOS adapter | Built, installed and in use on an Apple silicon Mac. **Word, Excel and KalasWrite not yet confirmed; the Intel half is built but not yet tried on an Intel Mac** |
 
-Work through [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md) before giving it to anyone.
+The full list of manual tests is in [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Help with them is welcome.
 
 ## Where things are
 
