@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       ARCHS: arm64 x86_64
       CERT: ${{ secrets.MAC_CERT_P12 }}
