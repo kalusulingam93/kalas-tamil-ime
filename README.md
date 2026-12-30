@@ -42,7 +42,7 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 | Android JNI bridge | Built and tested on a desktop JVM |
 | iPad app | Built with Xcode 26 and typed on in a simulated iPad (9th generation), see `.github/workflows/ios.yml`. **Not yet on a real iPad; moving the cursor in the middle of a syllable is not verified** |
 | Android app | Built with the Android SDK and typed on by touch and by key events on an Android 14 emulator, see `.github/workflows/android.yml`. Basic typing also checked on a real phone. **Not yet tried with a real Bluetooth keyboard** |
-| Windows adapter | Built with MSVC, installed, typed into with real key events and uninstalled on Windows Server 2022 by `.github/workflows/windows.yml`. **Not yet tried in Word or Excel; not signed** |
+| Windows adapter | Built with MSVC, installed, typed into with real key events and uninstalled on Windows Server 2022 by `.github/workflows/windows.yml`. Basic typing also checked in Word and Excel on a real PC. **Not signed** |
 | macOS adapter | Built, installed and in use on an Apple silicon Mac. **Word, Excel and KalasWrite not yet confirmed; Intel not built** |
 
 Work through [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md) before giving it to anyone.
