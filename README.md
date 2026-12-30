@@ -4,8 +4,8 @@
 செய்ய உதவும் இலவச, திறந்த மூல கீபோர்டு இது. தட்டச்சுப் பயிற்சியில் கற்ற அதே முறை: புள்ளியை
 முதலில் அடித்து, பிறகு எழுத்தை அடிக்க வேண்டும். எழுத்துகள் யூனிகோடில் வருவதால் தனி எழுத்துரு தேவையில்லை.
 
-[![Download for Android](https://img.shields.io/badge/Download-Android-2E7D32?style=for-the-badge&logo=android&logoColor=white)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk)
-[![Download for Windows](https://img.shields.io/badge/Download-Windows-1565C0?style=for-the-badge)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe)
+[![Download for Android](https://img.shields.io/badge/Download-Android-2E7D32?style=for-the-badge&logo=android&logoColor=white)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/latest/download/Kalas_Tamil-Android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-1565C0?style=for-the-badge)](https://github.com/kalusulingam93/kalas-tamil-ime/releases/latest/download/Kalas_Tamil-Windows-Setup.exe)
 
 A native Tamil input method for Windows, macOS, Android and iPad with one layout: the
 Tamil Old Typewriter, with the pulli typed before its letter. It outputs plain Unicode and never sets a font.
@@ -19,7 +19,7 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 
 ## Install
 
-**Download:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/releases/download/v0.1.2-beta/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
+**Download:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/releases/latest/download/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/releases/latest/download/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
 
 - **Android** (9 or later): open the APK, then open **Kalas_Tamil (OT)** and follow its two buttons.
 - **Windows** (10 or later, 64-bit or 32-bit, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
