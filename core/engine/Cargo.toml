@@ -3,6 +3,7 @@ name = "kalas-tamil-engine"
 description = "Kalas_Tamil (OT) state machine (platform independent)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 authors.workspace = true
 publish.workspace = true
 

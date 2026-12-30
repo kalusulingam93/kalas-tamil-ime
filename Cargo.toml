@@ -5,6 +5,7 @@ members = ["core/engine", "core/ffi", "core/jni"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 authors = ["Kalusulingam Pitchaikani <connect.kalas@gmail.com>"]
 publish = false
 

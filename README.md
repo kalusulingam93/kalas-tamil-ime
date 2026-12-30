@@ -1,11 +1,37 @@
 # Kalas_Tamil (OT)
 
-A native Tamil input method for Windows, macOS and Android with one layout: the
+A native Tamil input method for Windows, macOS, Android and iPad with one layout: the
 Tamil Old Typewriter, with the pulli typed before its letter. It outputs plain Unicode and never sets a font.
 
 Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 
 ![Key chart](docs/keychart.svg)
+
+> **Beta.** Please read [Status](#status) before relying on it for work, and report problems in
+> [Issues](https://github.com/kalusulingam93/kalas-tamil-ime/issues).
+
+## தமிழில்
+
+தமிழ் பழைய தட்டச்சு (Old Typewriter) முறையில் Windows, Mac, Android, iPad ஆகியவற்றில் தட்டச்சு
+செய்ய உதவும் இலவச, திறந்த மூல கீபோர்டு இது. தட்டச்சுப் பயிற்சியில் கற்ற அதே முறை: புள்ளியை
+முதலில் அடித்து, பிறகு எழுத்தை அடிக்க வேண்டும். எழுத்துகள் யூனிகோடில் வருவதால் தனி எழுத்துரு தேவையில்லை.
+
+இது **சோதனைப் பதிப்பு (beta)**. பிழை இருந்தால்
+[Issues](https://github.com/kalusulingam93/kalas-tamil-ime/issues) பக்கத்தில் தமிழிலேயே எழுதலாம்.
+
+## Install / நிறுவுதல்
+
+Download the file for your device from [`app/`](app).
+
+- **Android** (9 or later): open the APK, then open **Kalas_Tamil (OT)** and follow its two buttons.
+  APK-ஐ நிறுவி, செயலியைத் திறந்து, அதில் உள்ள இரண்டு பொத்தான்களை அழுத்தவும்.
+- **Windows** (10 or later, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
+  Windows may warn about it or block it.
+  Setup கோப்பை இயக்கி, Win+Space அழுத்தி மாறவும். கையொப்பம் இல்லாததால் Windows எச்சரிக்கலாம் அல்லது தடுக்கலாம்.
+- **Mac** (Apple chip, macOS 12 or later): open the DMG and follow the "Read me" file inside.
+  DMG-ஐத் திறந்து, உள்ளே உள்ள "Read me" கோப்பில் உள்ளபடி செய்யவும்.
+- **iPad**: the file must be signed first, see [FOR-THE-SIGNER.md](platforms/ios/FOR-THE-SIGNER.md).
+  நிறுவும் முன் கையொப்பம் தேவை.
 
 ## Status
 
@@ -98,3 +124,11 @@ unknown fields are errors. If it cannot be loaded, keys pass through as English.
 | Windows | `app/Kalas_Tamil-Windows-Setup.exe` (not signed) |
 | Mac with an Apple chip | `app/Kalas_Tamil-Mac-AppleSilicon.dmg` |
 | iPad | `app/Kalas_Tamil-iPad-unsigned.ipa` (must be signed before it installs) |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). தமிழிலும் எழுதலாம்.
+
+## License
+
+[MIT](LICENSE)
