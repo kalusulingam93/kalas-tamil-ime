@@ -21,16 +21,16 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 
 ## Install / நிறுவுதல்
 
-**Download / பதிவிறக்கம்:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Windows-Setup.exe)
+**Download / பதிவிறக்கம்:** [Android APK](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Android.apk) · [Windows Setup](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Windows-Setup.exe) · [Mac DMG](https://github.com/kalusulingam93/kalas-tamil-ime/raw/main/app/Kalas_Tamil-Mac.dmg)
 
 - **Android** (9 or later): open the APK, then open **Kalas_Tamil (OT)** and follow its two buttons.
   APK-ஐ நிறுவி, செயலியைத் திறந்து, அதில் உள்ள இரண்டு பொத்தான்களை அழுத்தவும்.
-- **Windows** (10 or later, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
+- **Windows** (10 or later, 64-bit or 32-bit, Intel or AMD): run the setup file, then press Win+Space to switch. It is not signed, so
   Windows may warn about it or block it.
   Setup கோப்பை இயக்கி, Win+Space அழுத்தி மாறவும். கையொப்பம் இல்லாததால் Windows எச்சரிக்கலாம் அல்லது தடுக்கலாம்.
-- **Mac** (Apple chip, macOS 12 or later): the DMG is not signed by an Apple-registered developer, so macOS blocks it
-  on other Macs. For now, build it yourself: [docs/BUILD.md](docs/BUILD.md#macos).
-  DMG-இல் Apple பதிவு பெற்ற கையொப்பம் இல்லாததால் மற்ற Mac-களில் அது தடுக்கப்படும். இப்போதைக்கு நீங்களே build செய்ய வேண்டும்.
+- **Mac** (Apple chip or Intel, macOS 12 or later): open the DMG and follow the read-me inside. It is not signed by an
+  Apple-registered developer yet, so macOS may block it. You can also build it yourself: [docs/BUILD.md](docs/BUILD.md#macos).
+  DMG-ஐத் திறந்து, அதில் உள்ள குறிப்பைப் பின்பற்றவும். Apple பதிவு பெற்ற கையொப்பம் இன்னும் இல்லாததால் macOS தடுக்கலாம்.
 - **iPad**: the file must be signed first, see [FOR-THE-SIGNER.md](platforms/ios/FOR-THE-SIGNER.md).
   நிறுவும் முன் கையொப்பம் தேவை.
 
@@ -42,8 +42,8 @@ Author: Kalusulingam Pitchaikani, connect.kalas@gmail.com
 | Android JNI bridge | Built and tested on a desktop JVM |
 | iPad app | Built with Xcode 26 and typed on in a simulated iPad (9th generation), see `.github/workflows/ios.yml`. **Not yet on a real iPad; moving the cursor in the middle of a syllable is not verified** |
 | Android app | Built with the Android SDK and typed on by touch and by key events on an Android 14 emulator, see `.github/workflows/android.yml`. Basic typing also checked on a real phone. **Not yet tried with a real Bluetooth keyboard** |
-| Windows adapter | Built with MSVC, installed, typed into with real key events and uninstalled on Windows Server 2022 by `.github/workflows/windows.yml`. Basic typing also checked in Word and Excel on a real PC. **Not signed** |
-| macOS adapter | Built, installed and in use on an Apple silicon Mac. **Word, Excel and KalasWrite not yet confirmed; Intel not built** |
+| Windows adapter | Built with MSVC, installed, typed into with real key events and uninstalled on Windows Server 2022 by `.github/workflows/windows.yml`. Basic typing also checked in Word and Excel on a real PC. **Not signed; not yet tried on 32-bit Windows** |
+| macOS adapter | Built, installed and in use on an Apple silicon Mac. **Word, Excel and KalasWrite not yet confirmed; the Intel half is built but not yet tried on an Intel Mac** |
 
 Work through [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md) before giving it to anyone.
 
@@ -123,7 +123,7 @@ unknown fields are errors. If it cannot be loaded, keys pass through as English.
 |---|---|
 | Android | `app/Kalas_Tamil-Android.apk` |
 | Windows | `app/Kalas_Tamil-Windows-Setup.exe` (not signed) |
-| Mac with an Apple chip | `app/Kalas_Tamil-Mac-AppleSilicon.dmg` |
+| Mac, Apple chip or Intel | `app/Kalas_Tamil-Mac.dmg` |
 | iPad | `app/Kalas_Tamil-iPad-unsigned.ipa` (must be signed before it installs) |
 
 ## Contributing
